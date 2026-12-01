@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from "react";
-import { DataTable, useStableReference } from "@teselagen/ui";
-import { getCutsiteType, getVirtualDigest } from "@teselagen/sequence-utils";
+import { DataTable, useStableReference } from "@opencloning/tg-oss-ui";
+import {
+  getCutsiteType,
+  getVirtualDigest
+} from "@opencloning/tg-oss-sequence-utils";
 import CutsiteFilter from "../CutsiteFilter";
 import Ladder from "./Ladder";
 import {
@@ -104,6 +107,7 @@ export const DigestTool = props => {
 
   return (
     <div
+      className="tg-base-styles"
       style={{
         height: typeof dimensions.height === "string" ? 100 : dimensions.height,
         overflowY: "auto",
@@ -145,13 +149,6 @@ export const DigestTool = props => {
           }
           disabled={computePartialDigestDisabled}
         />
-        <a
-          target="_blank"
-          rel="noopener noreferrer"
-          href="http://docs.teselagen.com/en/articles/5489322-restriction-digest-in-the-vector-editor"
-        >
-          Read the docs
-        </a>
       </div>
       Choose your enzymes:
       <CutsiteFilter

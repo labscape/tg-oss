@@ -1,15 +1,13 @@
-//tnr: half finished test.
+// TODO: half finished test.
 
 import * as chai from "chai";
 
-import { getRangeLength } from "@teselagen/range-utils";
+import { getRangeLength } from "@opencloning/tg-oss-range-utils";
 import assert from "assert";
-import chaiSubset from "chai-subset";
 
 import insertSequenceDataAtPositionOrRange from "./insertSequenceDataAtPositionOrRange";
 
 chai.should();
-chai.use(chaiSubset);
 
 describe("insertSequenceData", () => {
   it("adjusts annotations to protein-only inserts correctly", () => {

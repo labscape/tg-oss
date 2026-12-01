@@ -98,7 +98,7 @@ export default class ResizableDraggableDialog extends React.Component {
         ref={el => {
           if (el) this.containerEl = el;
         }}
-        className="tg-bp3-dialog-resizable-draggable"
+        className="tg-bp3-dialog-resizable-draggable tg-base-styles"
         style={{ top: 0, left: 0, position: "fixed" }}
       >
         <Rnd

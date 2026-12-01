@@ -30,7 +30,9 @@ export default ({
               window.toastr.success("Recognition Site Copied");
             }
       }
-      className={classNames("enzyme-rowitem", extraClasses, { noCopy })}
+      className={classNames("enzyme-rowitem", "tg-base-styles", extraClasses, {
+        noCopy
+      })}
     >
       <Icon
         className="tg-icon-duplicate-inner"

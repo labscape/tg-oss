@@ -1,5 +1,3 @@
-/* eslint-disable no-console */
-
 import React from "react";
 import { Provider } from "react-redux";
 import { reduxForm } from "redux-form";

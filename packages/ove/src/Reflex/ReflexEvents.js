@@ -31,7 +31,6 @@ class ReflexEvents {
   //
   /////////////////////////////////////////////////////////
   off(events, fct) {
-    // eslint-disable-next-line eqeqeq
     if (events == undefined) {
       this._events = {};
       return;

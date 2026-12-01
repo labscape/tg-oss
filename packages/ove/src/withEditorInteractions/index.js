@@ -2,19 +2,19 @@ import {
   getSequenceDataBetweenRange,
   tidyUpSequenceData,
   getAminoAcidStringFromSequenceString
-} from "@teselagen/sequence-utils";
-import { getSequenceWithinRange } from "@teselagen/range-utils";
+} from "@opencloning/tg-oss-sequence-utils";
+import { getSequenceWithinRange } from "@opencloning/tg-oss-range-utils";
 import Clipboard from "clipboard";
 import { compose } from "redux";
 import {
   getReverseComplementSequenceAndAnnotations,
   getComplementSequenceAndAnnotations
-} from "@teselagen/sequence-utils";
+} from "@opencloning/tg-oss-sequence-utils";
 import { some, map, noop } from "lodash-es";
 import { Menu } from "@blueprintjs/core";
 import { branch } from "recompose";
 
-import { normalizePositionByRangeLength } from "@teselagen/range-utils";
+import { normalizePositionByRangeLength } from "@opencloning/tg-oss-range-utils";
 import React from "react";
 
 import Combokeys from "combokeys";
@@ -23,8 +23,8 @@ import {
   showConfirmationDialog,
   commandMenuEnhancer,
   withStore
-} from "@teselagen/ui";
-import { jsonToGenbank } from "@teselagen/bio-parsers";
+} from "@opencloning/tg-oss-ui";
+import { jsonToGenbank } from "@opencloning/tg-oss-bio-parsers";
 import withEditorProps from "../withEditorProps";
 import getCommands from "../commands";
 import moveCaret from "./moveCaret";
@@ -64,7 +64,7 @@ const annotationClickHandlers = [
   "partClicked",
   "searchLayerClicked"
 ];
-//tnr: because this menu is being rendered outside the main render tree (by blueprint)
+// TODO: because this menu is being rendered outside the main render tree (by blueprint)
 //we need to make sure it re-renders whenever the redux state changes (so things like tick-marks will toggle properly etc..)
 const ConnectedMenu = withEditorProps(({ children }) => (
   <Menu>{children.map(React.cloneElement)}</Menu>
@@ -286,7 +286,7 @@ function VectorInteractionHOC(Component /* options */) {
         copyOptions,
         disableBpEditing,
         readOnly,
-        getAcceptedInsertChars,
+        getAcceptedInsertChars
       } = this.props;
       const onCut = this.props.onCut || this.props.onCopy || noop;
       const seqData = tidyUpSequenceData(
@@ -853,7 +853,15 @@ function VectorInteractionHOC(Component /* options */) {
           () => {
             document.body.removeEventListener("cut", this.handleCut);
             document.body.removeEventListener("copy", this.handleCopy);
-            if (lastFocusedEl) {
+            // Blueprint calls onClose a frame after the menu item click, so the item's
+            // action may already have focused something (e.g. the insert/replace sequence
+            // input). Only restore focus if it was lost (body) or is still in the menu.
+            const active = document.activeElement;
+            const focusLostOrInMenu =
+              !active ||
+              active === document.body ||
+              active.closest(".bp3-overlay")?.querySelector(".bp3-menu");
+            if (lastFocusedEl && focusLostOrInMenu) {
               lastFocusedEl.focus();
             }
           },
@@ -1188,11 +1196,8 @@ function VectorInteractionHOC(Component /* options */) {
       //do this in two steps to determine propsToPass
 
       let {
-        // eslint-disable-next-line prefer-const
         children,
-        // eslint-disable-next-line prefer-const
         vectorInteractionWrapperStyle = {},
-        // eslint-disable-next-line prefer-const
         disableEditorClickAndDrag = false,
         ...propsToPass
       } = this.props;

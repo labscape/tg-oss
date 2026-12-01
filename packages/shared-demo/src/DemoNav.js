@@ -3,7 +3,6 @@ import { NavLink } from "react-router-dom";
 import "./style.css";
 import { Button, Icon, InputGroup } from "@blueprintjs/core";
 
-// eslint-disable-next-line import/no-anonymous-default-export
 export default ({ demos, isOpen, setIsOpen }) => {
   const [search, setSearch] = useState("");
 
@@ -12,7 +11,7 @@ export default ({ demos, isOpen, setIsOpen }) => {
   }
   return (
     <div
-      className="demo-nav-container"
+      className="demo-nav-container tg-base-styles"
       style={{
         width: isOpen ? 350 : 50,
         paddingLeft: isOpen ? 20 : undefined,
@@ -95,9 +94,9 @@ export default ({ demos, isOpen, setIsOpen }) => {
         })}
       <br></br>
       <br></br>
-      Teselagen Open Source UI Library Demo
+      Open Source UI Library Demo
       <a
-        href="https://teselagen.github.io/tg-oss/ui/"
+        href="https://opencloning.github.io/tg-oss/ui/"
         style={{ fontSize: 16 }}
         rel="noreferrer"
         target="_blank"
@@ -105,9 +104,9 @@ export default ({ demos, isOpen, setIsOpen }) => {
         tg-oss/ui demo page
       </a>
       <br></br>
-      Teselagen Open Vector Editor - OVE - (Vector/Plasmid Editor) Demo
+      Open Vector Editor - OVE - (Vector/Plasmid Editor) Demo
       <a
-        href="https://teselagen.github.io/tg-oss/ove/"
+        href="https://opencloning.github.io/tg-oss/ove/"
         style={{ fontSize: 16 }}
         rel="noreferrer"
         target="_blank"

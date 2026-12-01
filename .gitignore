@@ -50,5 +50,13 @@ playwright-report
 playwright/.cache
 downloads
 .vite
-.nx
 .cursor
+
+# Yarn 4 (same entries as OpenCloning/js)
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*

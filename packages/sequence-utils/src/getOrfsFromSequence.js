@@ -1,4 +1,4 @@
-import shortid from "shortid";
+import { nanoid } from "nanoid";
 import getReverseComplementSequenceString from "./getReverseComplementSequenceString";
 
 /**
@@ -33,7 +33,6 @@ export default function getOrfsFromSequence(options) {
   let m;
   const orfRanges = [];
   //loop through orf hits!
-  /* eslint-disable no-cond-assign*/
 
   while ((m = re.exec(sequence)) !== null) {
     //stuff to get the regex to work
@@ -61,7 +60,7 @@ export default function getOrfsFromSequence(options) {
           forward: forward,
           annotationTypePlural: "orfs",
           isOrf: true,
-          id: shortid()
+          id: nanoid()
         });
       }
     }

@@ -11,7 +11,7 @@ import {
   BPSelect,
   getCurrentParamsFromUrl,
   setCurrentParamsOnUrl
-} from "@teselagen/ui";
+} from "@opencloning/tg-oss-ui";
 import pairwiseAlignment2 from "./exampleData/pairwiseAlignment2.json";
 import { Button } from "@blueprintjs/core";
 import { difference } from "lodash-es";
@@ -249,7 +249,10 @@ export default props => {
       }}
     >
       {showDemoOptions && (
-        <div data-test="optionContainer" className="tgOptionContainer">
+        <div
+          data-test="optionContainer"
+          className="tgOptionContainer tg-base-styles"
+        >
           <div style={{ display: "none" }}>{showDemoOptionsSwitch}</div>
           <BPSelect
             onChange={val => {

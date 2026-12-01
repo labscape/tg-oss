@@ -1,9 +1,5 @@
-import * as chai from "chai";
-
 import { expect } from "chai";
-import chaiSubset from "chai-subset";
 import mapAnnotationsToRows from "./mapAnnotationsToRows.js";
-chai.use(chaiSubset);
 describe("mapAnnotationsToRows", () => {
   it("maps overlapsSelf=true annotations to the same y-offset correctly", () => {
     const annotation1 = {

@@ -1,8 +1,6 @@
 import assert from "assert";
 import tidyUpSequenceData from "./tidyUpSequenceData";
 import * as chai from "chai";
-import chaiSubset from "chai-subset";
-chai.use(chaiSubset);
 chai.should();
 describe("tidyUpSequenceData", () => {
   it("should remove invalid chars by default, while handling annotation start,end (and location start,end) truncation correctly", () => {

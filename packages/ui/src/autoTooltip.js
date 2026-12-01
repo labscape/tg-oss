@@ -40,7 +40,6 @@ let clearMe;
       lastMouseOverElement = element;
 
       const id = "tippyEllipsizedEl";
-      // eslint-disable-next-line no-inner-declarations
       function clearOldTippys(maybeInst) {
         //clear old tippys
         tippys = tippys.filter(t => {
@@ -190,7 +189,7 @@ let clearMe;
           inner(el.textContent, el, opts);
           break;
         } else if (isEllipsized && el.offsetWidth >= el.scrollWidth) {
-          // break; //tnr: i don't think we need this..
+          // break; // TODO: i don't think we need this..
         }
         el = el.parentElement;
       }

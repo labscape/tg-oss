@@ -1,19 +1,8 @@
-@font-face {
-  font-family: "Menlo";
-  src: url("./Menlo.ttf");
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: "Monaco";
-  src: url("./Monaco.ttf");
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
+/* System fonts only: nothing is bundled. Sequence text is stretched to its grid with
+   SVG textLength, so glyph widths don't affect layout. */
 .ve-monospace-font {
-  font-family: Menlo, Monaco, monospace;
+  font-family:
+    Menlo, Monaco, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
   font-size: 10px;
 }
 .rowViewTextContainer text::selection {
@@ -77,8 +66,10 @@
 }
 
 /* this is necessary to allow the editor and its portals to sit at the top of the z-index stack for jbei */
-
-.ove-portal {
+/* Blueprint 3 used legacy React child context for this. Keep the same stacking
+   behavior without relying on childContextTypes. */
+.ove-portal,
+body.tg-ove-editor-mounted .bp3-portal {
   z-index: 100000;
 }
 body.tg-no-scroll-body {

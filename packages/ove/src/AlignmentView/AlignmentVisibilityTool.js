@@ -2,14 +2,13 @@ import {
   Button,
   Popover,
   Intent,
-  Tooltip,
   Tag,
   Menu,
   MenuItem
 } from "@blueprintjs/core";
 import React from "react";
 import { map, startCase } from "lodash-es";
-import { pureNoFunc, wrapDialog } from "@teselagen/ui";
+import { pureNoFunc, wrapDialog } from "@opencloning/tg-oss-ui";
 import { compose } from "redux";
 import { showDialog } from "../GlobalDialogUtils";
 // import { fullSequenceTranslationMenu } from "../MenuBar/viewSubmenu";
@@ -21,16 +20,15 @@ export default pureNoFunc(function AlignmentVisibilityTool(props) {
       position="bottom"
       content={<VisibilityOptions {...props} />}
       target={
-        <Tooltip content="Visibility Options">
-          <Button
-            className="tg-alignment-visibility-toggle"
-            small
-            rightIcon="caret-down"
-            intent={Intent.PRIMARY}
-            minimal
-            icon="eye-open"
-          />
-        </Tooltip>
+        <Button
+          className="tg-alignment-visibility-toggle"
+          small
+          data-tip="Visibility Options"
+          rightIcon="caret-down"
+          intent={Intent.PRIMARY}
+          minimal
+          icon="eye-open"
+        />
       }
     />
   );

@@ -7,7 +7,6 @@ describe("annotateSingleSeq", () => {
       fullSeq: { sequence: "AAAATTTTGGGGGCCCCCAAGT" },
       searchSeq: { sequence: "TTTT.*CCC" }
     });
-    // eslint-disable-next-line no-unused-expressions
     expect(results).to.not.be.undefined;
     //this should return an object keyed by the sequence id with the list of annotations to create
     expect(results).to.deep.eq({
@@ -26,7 +25,6 @@ describe("annotateSingleSeq", () => {
       fullSeq: { sequence: "AAAATTTTGGGGGCCCCCAAGTAAAATTTTGGGGGCCCCCAAGT" },
       searchSeq: { sequence: "AAAATTTTGGGGGCCCCCAAGT", id: 2 }
     });
-    // eslint-disable-next-line no-unused-expressions
     expect(results).to.not.be.undefined;
     //this should return an object keyed by the sequence id with the list of annotations to create
     expect(results).to.deep.eq({
@@ -51,7 +49,6 @@ describe("annotateSingleSeq", () => {
       fullSeq: { sequence: "AAAATTTTGGGGGCCCCCAAGTAAAATTTTGGGGGCCCCCAAGT" },
       searchSeq: { sequence: "AAAATTTTGGGGGGGGGGCCCCCAAGT" }
     });
-    // eslint-disable-next-line no-unused-expressions
     expect(results).to.not.be.undefined;
     //this should return an object keyed by the sequence id with the list of annotations to create
     expect(results).to.deep.eq({

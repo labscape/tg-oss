@@ -9,10 +9,11 @@ describe("zoomLinearView.spec", function () {
     cy.get(".S").should("not.exist");
     cy.get(".cutsiteLabelSelectionLayer").should("not.exist");
 
-    cy.dragBetween(
-      ".veZoomLinearSlider .bp3-slider-handle",
-      ".veZoomLinearSlider .bp3-icon-plus"
-    );
+    cy.get(".veZoomLinearSlider .bp3-slider-handle").realMouseDown();
+    cy.get(".veZoomLinearSlider .bp3-icon-plus").realMouseMove(0, 0, {
+      position: "center"
+    });
+    cy.get(".veZoomLinearSlider .bp3-icon-plus").realMouseUp();
     cy.get(".ve-monospace-font").contains("gacgt").should("exist");
     cy.get(".S").should("exist");
     cy.get(".cutsiteLabelSelectionLayer").should("exist");
@@ -30,7 +31,7 @@ describe("zoomLinearView.spec", function () {
     cy.get(`[data-test="sequenceLength"]`).select("10");
     cy.contains("GFPuv").should("not.exist");
   });
-  // tnr: maybe enable this some day
+  // TODO: maybe enable this some day
   // it("scroll wheel should zoom in/out", function () {
   //   cy.visit("#/Editor?focusLinearView=true");
   //   cy.get('.veLinearView .veRowItem').trigger("wheel", { deltaY: 66.666666, wheelDelta: 240, wheelDeltaX: 120, wheelDeltaY: 120, bubbles: true})
@@ -40,9 +41,7 @@ describe("zoomLinearView.spec", function () {
     cy.get(".veRowViewFeature:contains(dbl term):first").click();
     pressZoom(7);
     cy.get(".veLinearView .veRowItemWrapper").scrollTo(500, 0);
-    cy.get(".veRowViewFeature:contains(dbl term):first").should(
-      "not.be.visible"
-    );
+    shouldBeScrolledOutOfView(".veRowViewFeature:contains(dbl term):first");
     pressZoom(7);
     cy.get(".veRowViewFeature:contains(dbl term):first").should("be.visible");
     cy.get(".veRowViewFeature .veLabelText:contains(dbl term):first").should(
@@ -50,9 +49,7 @@ describe("zoomLinearView.spec", function () {
     );
 
     cy.get(".veLinearView .veRowItemWrapper").scrollTo(500, 0);
-    cy.get(".veRowViewFeature:contains(dbl term):first").should(
-      "not.be.visible"
-    );
+    shouldBeScrolledOutOfView(".veRowViewFeature:contains(dbl term):first");
 
     cy.get(".veZoomLinearSlider .bp3-icon-minus").click();
     cy.get(".veRowViewFeature:contains(dbl term):first").should("be.visible");
@@ -67,4 +64,21 @@ function pressZoom(times) {
   for (let i = 0; i < times; i++) {
     cy.get(".veZoomLinearSlider .bp3-icon-plus").click();
   }
+}
+
+// Cypress (since v16) considers an svg element clipped by a scrolled ancestor to be visible,
+// so check that it lies outside the linear view's scroll container instead of "not.be.visible"
+function shouldBeScrolledOutOfView(selector) {
+  cy.get(".veLinearView .veRowItemWrapper").then($wrapper => {
+    const wrapperRect = $wrapper[0].getBoundingClientRect();
+    cy.get(selector).should($el => {
+      const rect = $el[0].getBoundingClientRect();
+      const outside =
+        rect.right <= wrapperRect.left ||
+        rect.left >= wrapperRect.right ||
+        rect.bottom <= wrapperRect.top ||
+        rect.top >= wrapperRect.bottom;
+      expect(outside, `${selector} is scrolled out of view`).to.equal(true);
+    });
+  });
 }

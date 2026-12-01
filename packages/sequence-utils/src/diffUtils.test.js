@@ -3,10 +3,8 @@ import assert from "assert";
 import { map } from "lodash-es";
 import tidyUpSequenceData from "./tidyUpSequenceData";
 import { getDiffFromSeqs, patchSeqWithDiff, reverseSeqDiff } from "./diffUtils";
-import chaiSubset from "chai-subset";
 
 chai.should();
-chai.use(chaiSubset);
 
 describe("getDiffFromSeqs patchSeqWithDiff reverseSeqDiff", () => {
   it("ignores translation amino acids, cutsites, orfs, filteredFeatures, and works as expected", () => {

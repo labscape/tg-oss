@@ -9,7 +9,7 @@ import { getPort } from "./getPort";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 import path from "node:path";
 import dts from "vite-plugin-dts";
-import { joinPathFragments } from "nx/src/devkit-exports";
+import stripGlobalCss from "./tools/stripGlobalCss";
 
 //vite config for react packages
 
@@ -53,18 +53,37 @@ export default ({ name, dir }: { name: string; dir: string }) =>
         : {}),
       cacheDir: `../../node_modules/.vite/${name}`,
       server: {
+        // "localhost" can resolve to ::1 only (e.g. in the devcontainer), which the
+        // VS Code port forward (on 127.0.0.1) can't reach, so bind to IPv4 explicitly
+        host: "127.0.0.1",
         port
       },
       base: "./",
+      css: {
+        postcss: {
+          // Blueprint's reset and typography style html, body and bare elements of the whole
+          // page; tg-oss-ui's style.css applies what's needed to its own elements instead
+          plugins: [
+            stripGlobalCss(/\/@blueprintjs\/core\/lib\/css\/blueprint\.css$/)
+          ]
+        }
+      },
       plugins: [
-        //tnw - maybe add this back later after adding performance metrics https://twitter.com/aidenybai/status/1689773623827943424
+        // TODO: maybe add this back later after adding performance metrics https://twitter.com/aidenybai/status/1689773623827943424
         // million.vite({
         //   auto: true
         // }),
         dts({
-          exclude: ["**/*.test.ts", "**/*.spec.ts"],
+          // Only src: the package tsconfig also includes demo/, cypress/ and the configs
+          include: ["src"],
+          exclude: [
+            "**/*.test.ts",
+            "**/*.spec.ts",
+            "**/*.test.js",
+            "**/*.spec.js"
+          ],
           entryRoot: "src",
-          tsconfigPath: joinPathFragments(dir, "tsconfig.json")
+          tsconfigPath: path.join(dir, "tsconfig.json")
           // skipDiagnostics: true,
         }),
         react({
@@ -85,6 +104,10 @@ export default ({ name, dir }: { name: string; dir: string }) =>
                   },
                   {
                     src: "./README.md",
+                    dest: "."
+                  },
+                  {
+                    src: "../../LICENSE",
                     dest: "."
                   },
                   {
@@ -116,6 +139,8 @@ export default ({ name, dir }: { name: string; dir: string }) =>
         minify: false,
         target: "es2015",
         outDir: `../../${isDemo ? "demo-dist" : "dist"}/${name}`,
+        // tools/scripts/build.mjs empties it (but not for --mode=umd, which adds to it)
+        emptyOutDir: false,
         ...(isDemo
           ? {}
           : {
@@ -123,7 +148,12 @@ export default ({ name, dir }: { name: string; dir: string }) =>
                 // Could also be a dictionary or array of multiple entry points.
                 entry: "src/index.js",
                 name,
-                fileName: format => `index.${format}.js`,
+                // The packages are "type": "module", so CommonJS needs the .cjs extension
+                fileName: format =>
+                  format === "cjs" ? "index.cjs" : `index.${format}.js`,
+                // Vite 6+ names the CSS after the package (tg-oss-ove.css) by default; keep style.css,
+                // which ui's package.json exports and the README / UMD demo point to
+                cssFileName: "style",
                 formats: isUmd ? ["umd"] : ["es", "cjs"]
                 // Change this to the formats you want to support.
                 // Don't forgot to update your package.json as well.

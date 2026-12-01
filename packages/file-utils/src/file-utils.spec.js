@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
 // file-utils.spec.js
 
 // Import Bun's built-in test utilities

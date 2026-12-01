@@ -1,10 +1,7 @@
-/* eslint-disable jsx-a11y/anchor-is-valid */
-/* eslint-disable jsx-a11y/anchor-has-content */
-/* eslint-disable no-throw-literal */
 import { unparse } from "papaparse";
 import pluralize from "pluralize";
 import { SubmissionError, reduxForm } from "redux-form";
-import shortid from "shortid";
+import { nanoid } from "nanoid";
 import CreateAnnotationsPage from "./CreateAnnotationsPage";
 import { formName } from "./constants";
 import { AutoAnnotateBpMatchingDialog } from "./AutoAnnotateBpMatchingDialog";
@@ -12,7 +9,7 @@ import {
   parseCsvFile,
   validateCSVRequiredHeaders,
   validateCSVRow
-} from "@teselagen/file-utils";
+} from "@opencloning/tg-oss-file-utils";
 import downloadjs from "downloadjs";
 import {
   autoAnnotate,
@@ -20,7 +17,7 @@ import {
   convertProteinSeqToDNAIupac,
   getFeatureToColorMap,
   getFeatureTypes
-} from "@teselagen/sequence-utils";
+} from "@opencloning/tg-oss-sequence-utils";
 import { hideDialog, showDialog } from "./GlobalDialogUtils";
 import { compose } from "redux";
 import {
@@ -30,7 +27,7 @@ import {
   InfoHelper,
   showConfirmationDialog,
   wrapDialog
-} from "@teselagen/ui";
+} from "@opencloning/tg-oss-ui";
 import { startCase } from "lodash-es";
 import withEditorProps from "./withEditorProps";
 import { useEffect, useState } from "react";
@@ -334,9 +331,7 @@ FRT	GAAGTTCCTATTCTCTAGAAAGTATAGGAACTTC	misc_recomb	orchid	pink	0	0`,
             };
             if (fileType === "implementerDefined") {
               for (const [
-                // eslint-disable-next-line no-unused-vars
                 i,
-                // eslint-disable-next-line no-unused-vars
                 { name, sequence, matchType, type, isRegex }
               ] of customAnnResponse.list.entries()) {
                 await validateRow(
@@ -367,7 +362,6 @@ FRT	GAAGTTCCTATTCTCTAGAAAGTATAGGAACTTC	misc_recomb	orchid	pink	0	0`,
                 };
               }
 
-              // eslint-disable-next-line no-unused-vars
               for (const [index, row] of data.entries()) {
                 const error = validateCSVRow(row, csvHeaders, index);
                 if (error) {
@@ -381,7 +375,6 @@ FRT	GAAGTTCCTATTCTCTAGAAAGTATAGGAACTTC	misc_recomb	orchid	pink	0	0`,
               const { data } = await parseCsvFile(apeFile[0], {
                 header: false
               });
-              // eslint-disable-next-line no-unused-vars
               for (const [i, [name, sequence, type]] of data.entries()) {
                 await validateRow(
                   { name, sequence, type },
@@ -403,7 +396,7 @@ FRT	GAAGTTCCTATTCTCTAGAAAGTATAGGAACTTC	misc_recomb	orchid	pink	0	0`,
               if (ann.matchType === "protein") {
                 ann.sequence = convertProteinSeqToDNAIupac(ann.sequence);
               }
-              const id = shortid();
+              const id = nanoid();
               annotationsToCheckById[id] = {
                 ...ann,
                 sequence: ann.isRegex
@@ -428,7 +421,7 @@ FRT	GAAGTTCCTATTCTCTAGAAAGTATAGGAACTTC	misc_recomb	orchid	pink	0	0`,
                     ...annotationsToCheckById[a.id],
                     ...a,
                     forward: a.strand !== -1,
-                    id: shortid()
+                    id: nanoid()
                   };
                   toRet.color =
                     toRet.color || getFeatureToColorMap()[toRet.type];

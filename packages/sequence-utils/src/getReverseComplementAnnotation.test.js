@@ -1,8 +1,6 @@
 import * as chai from "chai";
-import chaiSubset from "chai-subset";
 import getReverseComplementAnnotation from "./getReverseComplementAnnotation";
 chai.should();
-chai.use(chaiSubset);
 describe("getReverseComplementAnnotation", () => {
   it("reverse complements an annotation ", () => {
     //0123456789

@@ -7,7 +7,6 @@
 - [Editing This Repo:](#editing-this-repo)
   - [All collaborators:](#all-collaborators)
 - [Updating this repo:](#updating-this-repo)
-  - [Teselagen collaborators:](#teselagen-collaborators)
   - [Outside collaborators:](#outside-collaborators)
 - [Building](#building)
 - [Running unit tests](#running-unit-tests)
@@ -19,13 +18,13 @@
 ## Installing
 
 ```
-npm install @teselagen/sequence-utils
+npm install @opencloning/tg-oss-sequence-utils
 ```
 
 ## Usage
 
 ```
-import { getComplementSequence } from '@teselagen/sequence-utils';
+import { getComplementSequence } from '@opencloning/tg-oss-sequence-utils';
 
 const mySequence = 'ATGAGAG';
 const myComplement = getComplementSequence(mySequence);
@@ -72,12 +71,10 @@ See the [README](../README.md)
 
 fork and pull request please :)
 
-This library was generated with [Nx](https://nx.dev).
-
 ## Building
 
-Run `nx build sequence-utils` to build the library.
+Run `yarn workspace @opencloning/tg-oss-sequence-utils build` to build the library.
 
 ## Running unit tests
 
-Run `nx test sequence-utils` to execute the unit tests via [Jest](https://jestjs.io).
+Run `yarn workspace @opencloning/tg-oss-sequence-utils test` to execute the unit tests (with bun).

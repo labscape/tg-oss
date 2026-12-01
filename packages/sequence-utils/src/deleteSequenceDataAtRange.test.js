@@ -1,15 +1,13 @@
-//tnr: half finished test.
+// TODO: half finished test.
 
 import * as chai from "chai";
 
-import { getRangeLength } from "@teselagen/range-utils";
+import { getRangeLength } from "@opencloning/tg-oss-range-utils";
 import { cloneDeep } from "lodash-es";
-import chaiSubset from "chai-subset";
 
 import deleteSequenceDataAtRange from "./deleteSequenceDataAtRange";
 
 chai.should();
-chai.use(chaiSubset);
 
 describe("deleteSequenceDataAtRange", () => {
   it("Deletes everything if the range spans the whole sequence", () => {

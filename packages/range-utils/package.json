@@ -1,9 +1,18 @@
 {
-  "name": "@teselagen/range-utils",
-  "version": "0.3.20",
+  "name": "@opencloning/tg-oss-range-utils",
+  "version": "1.0.1",
+  "license": "MIT",
   "type": "module",
-  "repository": "https://github.com/TeselaGen/tg-oss",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenCloning/tg-oss.git"
+  },
   "dependencies": {
     "lodash-es": "^4.17.21"
+  },
+  "scripts": {
+    "build": "bun ../../tools/scripts/build.mjs",
+    "lint": "yarn run -T eslint \"**/*.{ts,tsx,js,jsx}\" package.json --max-warnings=0",
+    "test": "cd ../.. && bun test packages/range-utils"
   }
 }

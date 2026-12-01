@@ -1,10 +1,8 @@
 import path from "path";
 import fs from "fs";
 import * as chai from "chai";
-import chaiSubset from "chai-subset";
 import gffToJson from "../src/gffToJson";
 
-chai.use(chaiSubset);
 chai.use(require("chai-things"));
 chai.should();
 

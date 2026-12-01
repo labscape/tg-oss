@@ -6,11 +6,11 @@ import {
   EditableTextField,
   CheckboxField,
   wrapDialog
-} from "@teselagen/ui";
+} from "@opencloning/tg-oss-ui";
 import { reduxForm, FieldArray } from "redux-form";
-import { anyToJson } from "@teselagen/bio-parsers";
+import { anyToJson } from "@opencloning/tg-oss-bio-parsers";
 import { flatMap } from "lodash-es";
-import uniqid from "shortid";
+import { nanoid } from "nanoid";
 import { cloneDeep } from "lodash-es";
 import classNames from "classnames";
 
@@ -132,7 +132,6 @@ class AlignmentTool extends React.Component {
               i
             ].sequence.slice(suggestedTrimStart, suggestedTrimEnd + 1);
             const elementsToTrim = ["baseCalls", "basePos", "qualNums"];
-            // eslint-disable-next-line no-unused-vars
             for (const element in addedSequencesToUseTrimmed[i]
               .chromatogramData) {
               if (elementsToTrim.indexOf(element) !== -1) {
@@ -155,8 +154,8 @@ class AlignmentTool extends React.Component {
     }
 
     hideModal();
-    const alignmentId = uniqid();
-    // const alignmentIdMismatches = uniqid();
+    const alignmentId = nanoid();
+    // const alignmentIdMismatches = nanoid();
     createNewAlignment({
       id: alignmentId,
       name: seqsToAlign[0].name + " Alignment"

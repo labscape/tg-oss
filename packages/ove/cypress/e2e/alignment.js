@@ -177,6 +177,100 @@ describe("alignment", function () {
     });
     cy.get(".selectionLayerCaret").should("not.be.visible");
   });
+  it("dragging the track name handle should resize the name column and keep click-to-select accurate", function () {
+    // read the width React set (a negative value would be ignored by the browser,
+    // so the on-screen width can't detect a bad value)
+    const reactWidth = el => {
+      const key = Object.keys(el).find(k => k.startsWith("__reactProps$"));
+      return el[key].style.width;
+    };
+    const dragHandle = dx => {
+      cy.get(".veAlignmentNameDragHandle")
+        .first()
+        .then(handle => {
+          const { left } = handle[0].getBoundingClientRect();
+          cy.wrap(handle).trigger("mousedown", { clientX: left });
+          cy.document().trigger("mousemove", { clientX: left - dx });
+          cy.document().trigger("mouseup", { clientX: left - dx });
+        });
+    };
+    cy.visit("#/Alignment");
+    cy.get(".veAlignmentName");
+    cy.get(".alignmentTrackName")
+      .first()
+      .should(el => expect(reactWidth(el[0])).to.equal(137));
+
+    // drag 60px to the left: 140 -> 80
+    dragHandle(60);
+    cy.get(".alignmentTrackName")
+      .first()
+      .should(el => {
+        expect(reactWidth(el[0])).to.equal(77);
+        expect(el[0].getBoundingClientRect().width).to.be.closeTo(77, 1);
+      });
+
+    // clicking a base should still put the caret right next to it
+    cy.get(`[data-alignment-track-index="1"] [data-test=20]`).first().click();
+    cy.get(`[title="Caret Between Bases 20 and 21"]`);
+
+    // dragging far to the left should clamp to the minimum width (50)
+    dragHandle(500);
+    cy.get(".alignmentTrackName")
+      .first()
+      .should(el => expect(reactWidth(el[0])).to.equal(47));
+  });
+  it("narrowing the track name column should render the sequence up to the right edge", function () {
+    cy.visit("#/Alignment");
+    cy.get(".veAlignmentName");
+    // drag the name column from 140 down to the minimum (50)
+    cy.get(".veAlignmentNameDragHandle")
+      .first()
+      .then(handle => {
+        const { left } = handle[0].getBoundingClientRect();
+        cy.wrap(handle).trigger("mousedown", { clientX: left });
+        cy.document().trigger("mousemove", { clientX: left - 200 });
+        cy.document().trigger("mouseup", { clientX: left - 200 });
+      });
+    const trackTexts = doc =>
+      doc.querySelectorAll(
+        '[data-alignment-track-index="1"] text.ve-monospace-font'
+      );
+    // Only the sequence chunks in view are rendered. Scroll to where a chunk starts
+    // inside the 90px that a viewport computed with the old 140px column would miss.
+    cy.window().then(win => win.Cypress.scrollAlignmentToPercent(0.5));
+    cy.window().should(win => {
+      expect(trackTexts(win.document).length).to.be.at.least(2);
+    });
+    cy.window().then(win => {
+      const holder = win.document.querySelector(".alignmentHolder");
+      const [a, b] = trackTexts(win.document);
+      const chunkW = Number(b.getAttribute("x")) - Number(a.getAttribute("x"));
+      const seqWidth = a.closest("svg").getBoundingClientRect().width;
+      const oldVw = holder.clientWidth - 140;
+      const newVw = holder.clientWidth - 50;
+      let percent;
+      for (let p = 0.01; p < 0.99 && percent === undefined; p += 0.0005) {
+        const oldEnd = p * (seqWidth - oldVw) + oldVw;
+        const newEnd = p * (seqWidth - newVw) + newVw;
+        const chunkStart = Math.ceil(oldEnd / chunkW) * chunkW;
+        if (chunkStart > oldEnd + 2 && chunkStart < newEnd - 30) percent = p;
+      }
+      expect(percent).to.be.a("number");
+      win.Cypress.scrollAlignmentToPercent(percent);
+    });
+    cy.get(".alignmentHolder").should(holderEl => {
+      const holder = holderEl[0];
+      const paneRight =
+        holder.getBoundingClientRect().left + holder.clientWidth;
+      const rendered = [...trackTexts(holder.ownerDocument)].map(t =>
+        t.getBoundingClientRect()
+      );
+      expect(
+        rendered.some(r => r.left < paneRight - 5 && r.right >= paneRight - 5),
+        "a sequence chunk reaches the right edge of the view"
+      ).to.equal(true);
+    });
+  });
 });
 
 Cypress.on("uncaught:exception", (err, runnable) => {

@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 declare namespace Cypress {
-  interface Chainable<> {
+  interface Chainable {
     /**
      * uploadFile
      * uploads a file to a dropzone uploader

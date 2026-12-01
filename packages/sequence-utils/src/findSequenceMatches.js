@@ -1,7 +1,7 @@
 import {
   modulateRangeBySequenceLength,
   flipContainedRange
-} from "@teselagen/range-utils";
+} from "@opencloning/tg-oss-range-utils";
 import { reduce, uniqBy } from "lodash-es";
 import escapeStringRegexp from "escape-string-regexp";
 import getAminoAcidStringFromSequenceString from "./getAminoAcidStringFromSequenceString";
@@ -91,7 +91,6 @@ function findSequenceMatchesTopStrand(sequence, searchString, options = {}) {
     const reg = new RegExp(searchStringToUse, "ig");
     let match;
     let range;
-    /* eslint-disable no-cond-assign*/
 
     while ((match = reg.exec(seqToCheck)) !== null) {
       range = {
@@ -105,7 +104,6 @@ function findSequenceMatchesTopStrand(sequence, searchString, options = {}) {
       ranges.push(modulateRangeBySequenceLength(range, sequence.length));
       reg.lastIndex = match.index + 1;
     }
-    /* eslint-enable no-cond-assign*/
   });
 
   return uniqBy(ranges, e => {

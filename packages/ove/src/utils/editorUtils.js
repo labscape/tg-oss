@@ -1,14 +1,17 @@
-import { getRangeLength, getSequenceWithinRange } from "@teselagen/range-utils";
+import {
+  getRangeLength,
+  getSequenceWithinRange
+} from "@opencloning/tg-oss-range-utils";
 import React from "react";
 import { divideBy3 } from "./proteinUtils";
 import {
   getInsertBetweenVals,
   calculatePercentGC,
   aliasedEnzymesByName
-} from "@teselagen/sequence-utils";
+} from "@opencloning/tg-oss-sequence-utils";
 import { get, sortBy } from "lodash-es";
 import VeWarning from "../helperComponents/VeWarning";
-import { normalizePositionByRangeLength } from "@teselagen/range-utils";
+import { normalizePositionByRangeLength } from "@opencloning/tg-oss-range-utils";
 import { filter } from "lodash-es";
 
 export function getSelectionMessage({
@@ -111,13 +114,13 @@ export function addCustomEnzyme(newEnz) {
   );
 }
 
-export function pareDownAnnotations(annotations, max) {
+export function pareDownAnnotations(annotations, max, sequenceLength) {
   let annotationsToPass = annotations;
   let paredDown = false;
   if (Object.keys(annotations).length > max) {
     paredDown = true;
     const sortedAnnotations = sortBy(annotations, function (annotation) {
-      return -getRangeLength(annotation);
+      return -getRangeLength(annotation, sequenceLength);
     });
     annotationsToPass = sortedAnnotations.slice(0, max).reduce(function (
       obj,

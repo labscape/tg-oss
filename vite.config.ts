@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 
 import viteTsConfigPaths from "vite-tsconfig-paths";
 import dts from "vite-plugin-dts";
-import { joinPathFragments } from "@nx/devkit";
+import path from "node:path";
 import { camelCase } from "lodash-es";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 
@@ -21,9 +21,14 @@ const conf = ({
     cacheDir: `../../node_modules/.vite/${name}`,
     plugins: [
       dts({
-        exclude: ["**/*.test.ts", "**/*.spec.ts"],
+        exclude: [
+          "**/*.test.ts",
+          "**/*.spec.ts",
+          "**/*.test.js",
+          "**/*.spec.js"
+        ],
         entryRoot: "src",
-        tsconfigPath: joinPathFragments(dir, "tsconfig.json")
+        tsconfigPath: path.join(dir, "tsconfig.json")
       }),
       viteTsConfigPaths({
         root: "../../"
@@ -39,6 +44,10 @@ const conf = ({
                 },
                 {
                   src: "./README.md",
+                  dest: "."
+                },
+                {
+                  src: "../../LICENSE",
                   dest: "."
                 },
                 {
@@ -71,6 +80,8 @@ const conf = ({
       minify: false,
       target: "es2015",
       outDir: `../../dist/${name}`,
+      // tools/scripts/build.mjs empties it (but not for --mode=umd, which adds to it)
+      emptyOutDir: false,
       lib: {
         // Could also be a dictionary or array of multiple entry points.
         entry: "src/index.js",

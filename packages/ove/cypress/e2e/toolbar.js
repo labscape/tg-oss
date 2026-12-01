@@ -9,7 +9,7 @@ describe("toolbar", function () {
       .should("have.class", "bp3-disabled");
     cy.selectRange(2, 5);
     cy.get(".tg-menu-bar").contains("Edit").click();
-    cy.get(".tg-menu-bar-popover").contains("Cut").click();
+    cy.get(".tg-menu-bar-popover").contains("Cut").realClick();
     cy.get(`[data-test="saveTool"]`)
       .parent()
       .should("not.have.class", "bp3-disabled");

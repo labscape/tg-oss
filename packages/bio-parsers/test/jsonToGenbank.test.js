@@ -1,16 +1,40 @@
-/* eslint-disable no-unused-expressions*/
 import assert from "assert";
 
 import parseGenbank from "../src/genbankToJson";
-import jsonToGenbank from "../src/jsonToGenbank";
+import jsonToGenbank, {
+  featureToGenbankLocationString
+} from "../src/jsonToGenbank";
 import path from "path";
 import fs from "fs";
 import * as chai from "chai";
-import chaiSubset from "chai-subset";
-chai.use(chaiSubset);
 chai.use(require("chai-things"));
 chai.should();
 describe("genbank exporter/parser conversion", function () {
+  it("keeps BASE COUNT after the feature table and before ORIGIN", () => {
+    const input = fs.readFileSync(
+      path.join(__dirname, "testData/genbank/pBbS8c_RFP.gb"),
+      "utf8"
+    );
+    const [{ parsedSequence }] = parseGenbank(input);
+    const lines = jsonToGenbank(parsedSequence).split("\r\n");
+    const countLines = lines.filter(line => line.startsWith("BASE COUNT "));
+    const originIndex = lines.findIndex(line => line.startsWith("ORIGIN"));
+    const sourceIndex = lines.findIndex(line => line.startsWith("SOURCE"));
+    const featuresIndex = lines.findIndex(line => line.startsWith("FEATURES"));
+    const lastFeatureIndex = lines.findIndex(line =>
+      /^ {5}misc_marker\b/.test(line)
+    );
+
+    assert.deepStrictEqual(countLines, [
+      input.split(/\r?\n/).find(line => line.startsWith("BASE COUNT "))
+    ]);
+    assert.strictEqual(lines[originIndex - 1], countLines[0]);
+    assert(sourceIndex > 0 && sourceIndex < featuresIndex);
+    assert(
+      lastFeatureIndex > featuresIndex && lastFeatureIndex < originIndex - 1
+    );
+  });
+
   it(`should convert a protein sequence into a genpept`, () => {
     const proteinSequence = "MTCAGRRAYL";
     const sequence = "augacnugygcnggnmngmnggcnuayyun";
@@ -172,7 +196,7 @@ describe("genbank exporter/parser conversion", function () {
         }
       ]
     });
-    // tnr: the old string used to look like:
+    // TODO: the old string used to look like:
     //  j5_propagated_part2046..2063
     //                  /label="ssrA_tag_3prime"
     //                  /pragma="j5_lineage_annotation"
@@ -813,5 +837,91 @@ describe("genbank exporter/parser conversion", function () {
       "gaslgawlgiubawg;12312asdf"
     );
     result[0].parsedSequence.comments[1].should.equal("I am alive!");
+  });
+});
+
+describe("featureToGenbankLocationString", function () {
+  const dna0BasedInclusive = {
+    inclusive1BasedStart: false,
+    inclusive1BasedEnd: false,
+    isProtein: false
+  };
+
+  it("maps 0-based inclusive DNA coordinates to GenBank 1-based span", function () {
+    assert.equal(
+      featureToGenbankLocationString({ start: 0, end: 5 }, dna0BasedInclusive),
+      "1..6"
+    );
+  });
+
+  it("wraps reverse-strand features in complement(...)", function () {
+    assert.equal(
+      featureToGenbankLocationString(
+        { start: 0, end: 5, strand: -1 },
+        dna0BasedInclusive
+      ),
+      "complement(1..6)"
+    );
+  });
+
+  it("formats multi-segment features as join(...)", function () {
+    assert.equal(
+      featureToGenbankLocationString(
+        {
+          start: 0,
+          end: 99,
+          locations: [
+            { start: 0, end: 5 },
+            { start: 10, end: 15 }
+          ]
+        },
+        dna0BasedInclusive
+      ),
+      "join(1..6,11..16)"
+    );
+
+    assert.equal(
+      featureToGenbankLocationString(
+        {
+          start: 0,
+          end: 99,
+          locations: [
+            { start: 0, end: 5 },
+            { start: 10, end: 15 }
+          ],
+          strand: -1
+        },
+        dna0BasedInclusive
+      ),
+      "complement(join(1..6,11..16))"
+    );
+  });
+
+  it("respects inclusive1BasedStart and inclusive1BasedEnd (no +1 shift)", function () {
+    assert.equal(
+      featureToGenbankLocationString(
+        { start: 1, end: 3 },
+        {
+          inclusive1BasedStart: true,
+          inclusive1BasedEnd: true,
+          isProtein: false
+        }
+      ),
+      "1..3"
+    );
+  });
+
+  it("converts DNA indices to protein coordinates when isProtein is true", function () {
+    assert.equal(
+      featureToGenbankLocationString(
+        { start: 0, end: 2 },
+        {
+          inclusive1BasedStart: false,
+          inclusive1BasedEnd: false,
+          isProtein: true
+        }
+      ),
+      "1..1"
+    );
   });
 });

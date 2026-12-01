@@ -1,5 +1,5 @@
-import { generateRandomRange } from "@teselagen/range-utils";
-import shortid from "shortid";
+import { generateRandomRange } from "@opencloning/tg-oss-range-utils";
+import { nanoid } from "nanoid";
 
 const seqLen = 1000000;
 
@@ -50,13 +50,13 @@ function generateAnnotation(start, stop, maxLength) {
     ...range,
     name: getRandomInt(0, 100000).toString(),
     type: "misc_feature",
-    id: shortid(),
+    id: nanoid(),
     forward: getRandomInt(0, 1) > 0.5,
     notes: {}
   };
 }
 
-// tnr: this is used to generate a very large, multi-featured sequence
+// TODO: this is used to generate a very large, multi-featured sequence
 // var string = "ggggcccccgggggccc";
 // var reallyLongFakeSequence = "";
 // for (var i = 1; i < 100000; i++) {

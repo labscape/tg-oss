@@ -5,8 +5,7 @@ import classNames from "classnames";
 import DemoNav from "./DemoNav";
 
 import "./style.css";
-// eslint-disable-next-line @nx/enforce-module-boundaries
-import { DataTable } from "@teselagen/ui";
+import { DataTable } from "@opencloning/tg-oss-ui";
 import VersionSwitcher from "./VersionSwitcher";
 
 import {
@@ -47,7 +46,7 @@ const DemoPage = ({ moduleName, demos, showComponentList }) => {
           }}
         >
           <div
-            className="demo-header"
+            className="demo-header tg-base-styles"
             style={{
               display: "flex",
               justifyContent: "space-between",
@@ -72,14 +71,13 @@ const DemoPage = ({ moduleName, demos, showComponentList }) => {
                 )
               }
               packageName={`${moduleName}`}
-              testBadge={`[![@teselagen/${moduleName}](https://img.shields.io/endpoint?url=https://cloud.cypress.io/badge/simple/gwixeq/master&style=flat&logo=cypress)](https://cloud.cypress.io/projects/gwixeq/runs)`}
             />
 
             <a
               style={{ fontSize: 16 }}
-              href={`https://github.com/TeselaGen/tg-oss/tree/master/packages/${moduleName}`}
+              href={`https://github.com/OpenCloning/tg-oss/tree/master/packages/${moduleName}`}
             >
-              @teselagen/{`${moduleName}`}
+              @opencloning/tg-oss-{`${moduleName}`}
             </a>
             <Tooltip
               content={darkTheme ? "Light Theme" : "Dark Theme"}

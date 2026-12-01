@@ -2,7 +2,7 @@ import {
   normalizePositionByRangeLength,
   getSequenceWithinRange,
   getOverlapsOfPotentiallyCircularRanges
-} from "@teselagen/range-utils";
+} from "@opencloning/tg-oss-range-utils";
 import {
   map,
   camelCase,
@@ -12,7 +12,7 @@ import {
   assign,
   noop
 } from "lodash-es";
-import { getComplementSequenceString } from "@teselagen/sequence-utils";
+import { getComplementSequenceString } from "@opencloning/tg-oss-sequence-utils";
 import React, { useMemo } from "react";
 import pluralize from "pluralize";
 import SelectionLayer from "./SelectionLayer";
@@ -399,7 +399,7 @@ export default function RowItem(props) {
       style={rowContainerStyle}
       onContextMenu={backgroundRightClicked}
       onScroll={onScroll}
-      className="veRowItemWrapper"
+      className="veRowItemWrapper tg-base-styles"
     >
       {rowTopComp && rowTopComp}
       <div className="veRowItem" style={rowStyle}>

@@ -139,7 +139,7 @@ export function ToolBar(props) {
   }
 
   return (
-    <div className="veToolbar-outer" style={{ display: "flex" }}>
+    <div className="veToolbar-outer tg-base-styles" style={{ display: "flex" }}>
       {contentLeft}
       <div
         style={{

@@ -1,9 +1,7 @@
 import * as chai from "chai";
-import chaiSubset from "chai-subset";
 import getPossiblePartsFromSequenceAndEnzymes from "./getPossiblePartsFromSequenceAndEnzymes";
 import enzymeList from "./aliasedEnzymesByName";
 chai.should();
-chai.use(chaiSubset);
 describe("getPossiblePartsFromSequenceAndEnzymes", () => {
   //bamhi
   // "bamhi": {
@@ -25,7 +23,6 @@ describe("getPossiblePartsFromSequenceAndEnzymes", () => {
     const parts = getPossiblePartsFromSequenceAndEnzymes(sequence, [
       enzymeList["bamhi"]
     ]);
-    // eslint-disable-next-line no-unused-expressions
     parts.should.be.an("array");
     parts.length.should.equal(2);
     parts[0].start.should.equal(29);

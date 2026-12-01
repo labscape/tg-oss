@@ -123,6 +123,21 @@ export default class ReflexElement extends React.Component {
   //
   //
   /////////////////////////////////////////////////////////
+  composeContainerRef(measureRef, domRef) {
+    if (
+      this.containerMeasureRef !== measureRef ||
+      this.containerDomRef !== domRef
+    ) {
+      this.containerMeasureRef = measureRef;
+      this.containerDomRef = domRef;
+      this.containerRef = node => {
+        domRef?.(node);
+        measureRef(node);
+      };
+    }
+    return this.containerRef;
+  }
+
   render() {
     const classNames = ["reflex-element", ...this.props.className.split(" ")];
 
@@ -148,7 +163,11 @@ export default class ReflexElement extends React.Component {
     return (
       <Measure bounds onResize={this.onResize}>
         {({ measureRef }) => (
-          <div ref={measureRef} className={className} style={outerStyle}>
+          <div
+            ref={this.composeContainerRef(measureRef, this.props.domRef)}
+            className={className}
+            style={outerStyle}
+          >
             <div className="tg-reflex-element-inner" style={innerStyle}>
               {this.renderChildren()}
             </div>

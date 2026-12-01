@@ -1,4 +1,3 @@
-/* eslint-disable no-var */
 const EditCaretPositioning = {};
 
 export default EditCaretPositioning;

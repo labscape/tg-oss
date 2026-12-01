@@ -1,12 +1,10 @@
-//tnr: half finished test.
+// TODO: half finished test.
 
 import * as chai from "chai";
-import chaiSubset from "chai-subset";
 
 import adjustBpsToReplaceOrInsert from "./adjustBpsToReplaceOrInsert";
 
 chai.should();
-chai.use(chaiSubset);
 
 describe("adjustBpsToReplaceOrInsert", () => {
   it("inserts characters at correct caret position", () => {

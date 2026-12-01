@@ -5,7 +5,7 @@ interface waitForOptions {
 }
 
 declare namespace Cypress {
-  interface Chainable<> {
+  interface Chainable {
     // /**
     //  * login
     //  * creates a new user and lab, logs in with the user and sets
@@ -51,6 +51,14 @@ declare namespace Cypress {
      * cy.closeToasts()
      */
     closeToasts(): void;
+
+    /**
+     * Waits for the open toast containing `text` and closes it by clicking its X.
+     * Toasts that are already closing (exit animation) are ignored.
+     * @example
+     * cy.closeToast("Selection Cut")
+     */
+    closeToast(text: string): void;
 
     /**
      * Hides an open .bp3-menu or popover

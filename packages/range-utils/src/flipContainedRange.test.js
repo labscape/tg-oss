@@ -1,4 +1,3 @@
-/* eslint-disable no-var*/
 import flipContainedRange from "./flipContainedRange";
 
 import * as chai from "chai";

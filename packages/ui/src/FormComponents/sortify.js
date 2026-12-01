@@ -26,7 +26,6 @@
  * @param {*} o The object to be sorted
  */
 
-/* eslint-disable */
 const sortKeys = o => {
   if (Array.isArray(o)) {
     return o.map(sortKeys);

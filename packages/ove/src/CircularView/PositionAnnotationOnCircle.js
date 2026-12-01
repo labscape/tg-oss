@@ -18,9 +18,7 @@ export default function PositionAnnotationOnCircle({
     revTransform = ` rotate(${eAngleDegs},0,${height}) scale(-1,1) rotate(${sAngleDegs}, 0,${height})`;
   }
   const props = { transform, ...rest };
-  /* eslint-disable */
   if (!children) return { transform, revTransform };
-  /* eslint-enable */
 
   return React.cloneElement(children, props);
 }
