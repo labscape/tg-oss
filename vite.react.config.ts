@@ -125,7 +125,10 @@ export default ({ name, dir }: { name: string; dir: string }) =>
         exclude: [],
         keepNames: true,
         minifyIdentifiers: false,
-        minifySyntax: false
+        minifySyntax: false,
+        // Escape non-ASCII chars (e.g. Unicode ranges in XML regexes) so the UMD
+        // bundle parses identically even if served without a UTF-8 charset header.
+        ...(isUmd ? { charset: "ascii" as const } : {})
       },
       optimizeDeps: {
         esbuildOptions: {
