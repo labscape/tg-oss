@@ -34,7 +34,6 @@ export default connectToEditor(editorState => {
 
 export async function handleReadOnlyChange(
   newVal,
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
   { beforeReadOnlyChange, updateReadOnlyMode, setIsLoading = () => {} }
 ) {
   if (beforeReadOnlyChange) {

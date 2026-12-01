@@ -1,23 +1,37 @@
 {
-  "name": "@teselagen/bio-parsers",
-  "version": "0.4.36",
+  "name": "@opencloning/tg-oss-bio-parsers",
+  "version": "1.0.2",
+  "license": "MIT",
   "type": "module",
-  "repository": "https://github.com/TeselaGen/tg-oss",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenCloning/tg-oss.git"
+  },
   "dependencies": {
     "@gmod/gff": "^1.2.1",
+    "@opencloning/tg-oss-range-utils": "workspace:*",
+    "@opencloning/tg-oss-sequence-utils": "workspace:*",
     "bufferpack": "^0.0.6",
     "color": "3.2.1",
-    "fast-xml-parser": "^4.2.5",
-    "fflate": "^0.8.0",
+    "events": "^3.3.0",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.3",
     "lodash-es": "^4.17.21",
-    "validate.io-nonnegative-integer-array": "^1.0.1",
-    "@teselagen/sequence-utils": "file:../sequence-utils",
-    "@teselagen/range-utils": "file:../range-utils"
+    "validate.io-nonnegative-integer-array": "^1.0.1"
   },
   "exports": {
     ".": {
+      "types": "./index.d.ts",
       "import": "./index.js",
       "require": "./index.cjs"
     }
+  },
+  "scripts": {
+    "build": "bun ../../tools/scripts/build.mjs",
+    "lint": "yarn run -T eslint \"**/*.{ts,tsx,js,jsx}\" package.json --max-warnings=0",
+    "test": "cd ../.. && bun test packages/bio-parsers"
+  },
+  "devDependencies": {
+    "@types/events": "^3"
   }
 }

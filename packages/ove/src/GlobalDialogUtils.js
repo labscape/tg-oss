@@ -1,7 +1,7 @@
-import shortid from "shortid";
+import { nanoid } from "nanoid";
 
 import { cloneDeep, startCase } from "lodash-es";
-import { convertRangeTo1Based } from "@teselagen/range-utils";
+import { convertRangeTo1Based } from "@opencloning/tg-oss-range-utils";
 
 export const dialogHolder = {};
 //if an overrideName is passed, then that dialog can be overridden if an overriding dialog is passed as a prop to the <Editor/>
@@ -40,10 +40,10 @@ export function showDialog({
   dialogHolder.overrideName = overrideName;
   if (dialogHolder.editorName && dialogHolder?.[dialogHolder.editorName]) {
     dialogHolder?.[dialogHolder.editorName]?.setUniqKeyToForceRerender?.(
-      shortid()
+      nanoid()
     );
   } else {
-    dialogHolder?.setUniqKeyToForceRerender?.(shortid());
+    dialogHolder?.setUniqKeyToForceRerender?.(nanoid());
   }
 }
 export function hideDialog() {

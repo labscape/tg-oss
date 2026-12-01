@@ -4,7 +4,7 @@ import { Callout } from "@blueprintjs/core";
 
 import { SimpleCircularOrLinearView } from "../../src";
 import renderToggle from "./utils/renderToggle";
-import { DataTable } from "@teselagen/ui";
+import { DataTable } from "@opencloning/tg-oss-ui";
 
 const defaultState = {
   hoverPart: false,
@@ -78,7 +78,7 @@ export default class SimpleCircularOrLinearViewDemo extends React.Component {
   }
   render() {
     return (
-      <div style={{ overflowY: "auto" }}>
+      <div className="tg-base-styles" style={{ overflowY: "auto" }}>
         <Callout>
           This view is meant to be a helper for showing a simple (non-redux
           connected) circular or linear view!

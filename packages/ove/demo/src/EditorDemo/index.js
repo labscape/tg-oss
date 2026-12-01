@@ -2,9 +2,9 @@ import { Button, Callout, Icon, InputGroup } from "@blueprintjs/core";
 import {
   generateSequenceData,
   tidyUpSequenceData
-} from "@teselagen/sequence-utils";
+} from "@opencloning/tg-oss-sequence-utils";
 import React from "react";
-import { isRangeOrPositionWithinRange } from "@teselagen/range-utils";
+import { isRangeOrPositionWithinRange } from "@opencloning/tg-oss-range-utils";
 import isMobile from "is-mobile";
 import immer from "immer";
 import biomsa from "biomsa";
@@ -14,12 +14,17 @@ import { updateEditor, actions, addAlignment } from "../../../src/";
 
 import Editor from "../../../src/Editor";
 import renderToggle from "./../utils/renderToggle";
+import {
+  applyMonospaceFont,
+  DEFAULT_MONOSPACE_FONT,
+  getMonospaceFontOptions
+} from "./../utils/monospaceFontOverride";
 import { setupOptions, setParamsIfNecessary } from "./../utils/setupOptions";
 import exampleSequenceData from "./../exampleData/exampleSequenceData";
 import AddEditFeatureOverrideExample from "./AddEditFeatureOverrideExample";
 import exampleProteinData from "../exampleData/exampleProteinData";
 import { connectToEditor } from "../../../src";
-import { DialogFooter, showConfirmationDialog } from "@teselagen/ui";
+import { DialogFooter, showConfirmationDialog } from "@opencloning/tg-oss-ui";
 import {
   autoAnnotateFeatures,
   autoAnnotateParts,
@@ -29,7 +34,7 @@ import { startCase } from "lodash-es";
 import pluralize from "pluralize";
 import { useEffect, useState } from "react";
 import _chromData from "../../../scratch/ab1ParsedGFPvv50.json";
-import { convertBasePosTraceToPerBpTrace } from "@teselagen/bio-parsers";
+import { convertBasePosTraceToPerBpTrace } from "@opencloning/tg-oss-bio-parsers";
 import { defaultToolList } from "../../../src/ToolBar";
 const chromData = convertBasePosTraceToPerBpTrace(_chromData);
 const exampleProteinDataShort = {
@@ -137,8 +142,16 @@ export default class EditorDemo extends React.Component {
       sequenceData: exampleSequenceData
     });
   }
-  componentDidUpdate() {
+  componentDidUpdate(prevProps, prevState) {
     setParamsIfNecessary({ that: this, defaultState });
+    // the select only applies it on mount and on change, not on "Reset Demo Defaults"
+    if (prevState.monospaceFont !== this.state.monospaceFont) {
+      applyMonospaceFont(this.state.monospaceFont);
+    }
+  }
+  componentWillUnmount() {
+    // don't leave the override on the other demo pages
+    applyMonospaceFont(DEFAULT_MONOSPACE_FONT);
   }
 
   changeFullscreenMode = e =>
@@ -579,7 +592,7 @@ onPanelTabClose: (panelId) => {
           {
             <div
               data-test="optionContainer"
-              className="tgOptionContainer"
+              className="tgOptionContainer tg-base-styles"
               style={{
                 ...(!this.state.showDemoOptions && {
                   display: "none",
@@ -655,6 +668,20 @@ updateEditor(store, "DemoEditor", {
 
               {renderToggle({
                 isSelect: true,
+                options: getMonospaceFontOptions(),
+                that: this,
+                label: "Sequence Font:",
+                type: "monospaceFont",
+                hook: applyMonospaceFont,
+                info: `
+Preview OVE's sequence and label text in each font of the \`.ve-monospace-font\` stack. Fonts marked "not installed" fall back to the browser's monospace font.
+
+"Default" uses the full stack, which is what users of the library get.
+`
+              })}
+
+              {renderToggle({
+                isSelect: true,
                 options: ["DNA", "RNA", "Protein", "mixedRnaAndDna", "Oligo"],
                 that: this,
                 label: "Molecule Type:",
@@ -689,7 +716,7 @@ the protein sequenceData object should look like so
 	proteinSequence: "mmhlrlfcillaavs...etc"
 	sequence: "gtagagagagcca...etc" //optional!
 	//if features or parts are provided to the editor, it is assumed that they will indexed to the underlying DNA sequence (0-based inclusive) , not to the AA indices .
-	//You can use the helper util from @teselagen/sequence-utils tidyUpSequenceData to convertAnnotationsFromAAIndices if your protein data has
+	//You can use the helper util from @opencloning/tg-oss-sequence-utils tidyUpSequenceData to convertAnnotationsFromAAIndices if your protein data has
 	//features/parts coming in as AA-indexed
 	features: [{name: "testFeature1",
 		start: 3, //start on AA 1
@@ -2814,7 +2841,9 @@ doubleClickOverrides: {
             generatePng={generatePng}
             {...(forceHeightMode && { height: 500 })}
             {...(addMaxInsertSize && { maxInsertSize: 50 })}
-            {...(addAcceptedInsertChars && {getAcceptedInsertChars: () => "acgtACGT"} )}
+            {...(addAcceptedInsertChars && {
+              getAcceptedInsertChars: () => "acgtACGT"
+            })}
             {...(showAminoAcidUnitAsCodon && {
               showAminoAcidUnitAsCodon: true
             })}

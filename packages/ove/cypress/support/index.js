@@ -1,7 +1,8 @@
+import { divideBy3 } from "../../src/utils/proteinUtils";
 import "cypress-real-events";
 import { isString } from "lodash-es";
 import toRegexRange from "to-regex-range";
-import { insertSequenceDataAtPositionOrRange } from "@teselagen/sequence-utils";
+import { insertSequenceDataAtPositionOrRange } from "@opencloning/tg-oss-sequence-utils";
 // ***********************************************
 // This example commands.js shows you how to
 // create various custom commands and overwrite
@@ -77,7 +78,6 @@ Cypress.Commands.add("dragBetween", (dragSelector, dropSelector) => {
         ) // We perform a small move event of > 5 pixels this means we don't get dismissed by the sloppy click detection
         .tick(5000); // react-beautiful-dnd has a minimum 150ms timeout before starting a drag operation, so wait at least this long.
 
-      // eslint-disable-next-line cypress/unsafe-to-chain-command
       cy.get("html") // now we perform drags on the whole screen, not just the draggable
         .trigger(
           "mousemove",
@@ -125,21 +125,25 @@ Cypress.Commands.add("dragBetweenSimple", (dragSelector, dropSelector) => {
           return el.first();
         })
       : cy.wrap(selector);
-  getOrWrap(dragSelector)
-    .trigger("mousedown", { force: true })
-    .trigger("mousemove", 10, 10, { force: true });
-  getOrWrap(dropSelector)
-    .trigger("mousemove", { force: true })
-    .trigger("mouseup", { force: true });
+  getOrWrap(dragSelector).trigger("mousedown", { force: true });
+  cy.window().then(
+    win => new Cypress.Promise(resolve => win.requestAnimationFrame(resolve))
+  );
+  getOrWrap(dragSelector).trigger("mousemove", 10, 10, { force: true });
+  cy.window().then(
+    win => new Cypress.Promise(resolve => win.requestAnimationFrame(resolve))
+  );
+  getOrWrap(dropSelector).trigger("mousemove", { force: true });
+  cy.window().then(
+    win => new Cypress.Promise(resolve => win.requestAnimationFrame(resolve))
+  );
+  getOrWrap(dropSelector).trigger("mouseup", { force: true });
 });
 
 Cypress.Commands.add("tgToggle", (type, onOrOff = true) => {
-  /* eslint-disable no-unexpected-multiline*/
-
   return cy
     .get(`[data-test="${type}"]`)
     [onOrOff ? "check" : "uncheck"]({ force: true });
-  /* eslint-enable no-unexpected-multiline*/
 });
 
 /**
@@ -151,6 +155,7 @@ Cypress.Commands.add("tgToggle", (type, onOrOff = true) => {
  */
 
 Cypress.Commands.add("triggerFileCmd", (text, { noEnter } = {}) => {
+  cy.get(".veEditor").should("exist");
   cy.get("body").type("{meta}/");
   // eslint-disable-next-line cypress/no-unnecessary-waiting
   cy.wait(400);
@@ -228,12 +233,22 @@ Cypress.Commands.add(
 //   });
 
 Cypress.Commands.add("selectRange", (start, end) => {
+  cy.get(".veEditor").should("exist");
   cy.log(`selectRange ${start} - ${end}`);
   cy.updateEditor({
     selectionLayer: {
       start: start - 1,
       end: end - 1
     }
+  });
+  cy.window().then(win => {
+    const { isProtein } = win.ove_getEditorState().sequenceData;
+    const displayStart = divideBy3(start - 1, isProtein) + 1;
+    const displayEnd = divideBy3(end, isProtein);
+    cy.contains(
+      `[data-test="veStatusBar-selection"]`,
+      `from ${displayStart} to ${displayEnd}`
+    );
   });
 });
 
@@ -301,6 +316,7 @@ Cypress.Commands.add("hideParts", () => {
 });
 Cypress.Commands.add("selectAlignmentRange", (start, end) => {
   window.Cypress.updateAlignmentSelection({ start: start - 1, end: end - 1 });
+  cy.get(`.veAlignmentSelectionLayer[title$="from ${start} to ${end}"]`);
 });
 Cypress.Commands.add("scrollAlignmentToPercent", percent => {
   window.Cypress.scrollAlignmentToPercent(percent);
@@ -309,7 +325,10 @@ Cypress.Commands.add("closeDialog", () => {
   cy.get(`.bp3-dialog [aria-label="Close"]`).click();
 });
 Cypress.Commands.add("replaceSelection", sequenceString => {
-  cy.get(".veRowViewSelectionLayer")
+  cy.get(`.veRowViewSelectionLayer.notCaret[title^="Selecting"]`)
+    .first()
+    .scrollIntoView();
+  cy.get(`.veRowViewSelectionLayer.notCaret[title^="Selecting"]`)
     .first()
     .trigger("contextmenu", { force: true });
   cy.contains(".bp3-menu-item", "Replace").click();
@@ -322,12 +341,11 @@ Cypress.Commands.add("replaceSelection", sequenceString => {
   );
 });
 Cypress.Commands.add("deleteSelection", () => {
-  cy.get(
-    ".veRowViewSelectionLayer.notCaret:not(.cutsiteLabelSelectionLayer):not(.veSearchLayer)"
-  )
-    .first()
-    .trigger("contextmenu", { force: true });
-  cy.contains(".bp3-menu-item", "Cut").click();
+  // Cut needs a real (trusted) click for document.execCommand("cut") to work. Use the menu bar
+  // rather than the right click menu, which can open partly off screen (it is position: fixed,
+  // so realClick can't scroll it into view).
+  cy.get(".tg-menu-bar").contains("Edit").click();
+  cy.get(".tg-menu-bar-popover").contains("Cut").realClick();
 });
 
 Cypress.Commands.add("waitForDialogClose", ({ timeout } = {}) => {
@@ -354,4 +372,11 @@ Cypress.Commands.add("closeToasts", () => {
   cy.window().then(win => {
     win.__tgClearAllToasts();
   });
+});
+// A closed toast stays in the DOM during its exit animation, so only look at live ones.
+// Waits for the toast to appear, which also asserts its text.
+Cypress.Commands.add("closeToast", text => {
+  cy.contains(".bp3-toast:not(.bp3-toast-exit)", text)
+    .find(".bp3-icon-cross")
+    .click();
 });

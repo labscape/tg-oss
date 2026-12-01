@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
 import React from "react";
 import MenuBar from "../../../src/MenuBar";
 import {
@@ -41,7 +40,6 @@ export default class MenuBarDemo extends React.Component {
           return [
             {
               text: "yay I'm a dynamic submenu",
-              // eslint-disable-next-line @typescript-eslint/no-empty-function
               onClick: () => {}
             }
           ];
@@ -114,7 +112,6 @@ export default class MenuBarDemo extends React.Component {
 
     // Create commands without any special logic
     const commands = genericCommandFactory({
-      /* eslint-enable no-undef*/
       commandDefs,
       getArguments: () => [],
       handleReturn: () => {}
@@ -556,7 +553,6 @@ export default class MenuBarDemo extends React.Component {
         useTicks: true
       })
     ];
-    /* eslint-enable no-undef*/
 
     this.state = {
       count: 0,
@@ -606,7 +602,6 @@ export default class MenuBarDemo extends React.Component {
           <button
             onClick={e => {
               return showCommandContextMenu(
-                /* eslint-enable no-undef*/
                 this.menu[0].submenu,
                 this.commands,
                 {
@@ -629,7 +624,6 @@ export default class MenuBarDemo extends React.Component {
           <button
             onClick={e => {
               showContextMenu(
-                /* eslint-enable no-undef*/
                 [
                   { text: "hey" },
                   undefined,

@@ -1,5 +1,3 @@
-/* eslint-disable no-unused-expressions */
-
 import * as chai from "chai";
 import cutSequenceByRestrictionEnzyme from "./cutSequenceByRestrictionEnzyme.js";
 import enzymeList from "./aliasedEnzymesByName";

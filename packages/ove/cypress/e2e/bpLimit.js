@@ -6,7 +6,9 @@ describe("bpLimit", function () {
   it(`bpLimit should prevent paste/insert from completing`, () => {
     cy.tgToggle("bpLimit");
 
-    cy.get(`.veVectorInteractionWrapper:first`).type("t");
+    // Focus directly so typing does not synthesize a drag-starting click.
+    cy.get(`.veVectorInteractionWrapper:first`).focus();
+    cy.focused().type("t");
     //cypress paste:
     cy.get(".sequenceInputBubble input")
       .invoke(

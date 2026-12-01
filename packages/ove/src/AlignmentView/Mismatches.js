@@ -1,134 +1,212 @@
-import React from "react";
-import { DataTable, withSelectedEntities } from "@teselagen/ui";
+/* Copyright (C) 2018 TeselaGen Biotechnology, Inc. */
 
-class Mismatches extends React.Component {
-  UNSAFE_componentWillMount() {
-    const { alignmentData, mismatches } = this.props;
-    // const { alignmentId, alignments } = this.props;
-    const mismatchList = this.getMismatchList(alignmentData, mismatches);
-    // const mismatchListAll = this.getMismatchList(alignmentId, alignments);
-    const schema = {
-      fields: [{ path: "mismatches", type: "number" }]
-    };
-    this.setState({ mismatchList, schema });
-  }
+import {
+  Button,
+  Intent,
+  Menu,
+  MenuItem,
+  Popover,
+  Position,
+  Tag
+} from "@blueprintjs/core";
+import React, { useEffect, useMemo } from "react";
+import { useSelector } from "react-redux";
+import {
+  findAlignmentDifferences,
+  groupConsecutiveDifferences
+} from "./findAlignmentDifferences";
+import { scrollToAlignmentSelection, updateCaretPosition } from "./utils";
 
-  getGapMap = sequence => {
-    const gapMap = [0]; //a map of position to how many gaps come before that position [0,0,0,5,5,5,5,17,17,17, ]
-    sequence.split("").forEach(char => {
-      if (char === "-") {
-        gapMap[Math.max(0, gapMap.length - 1)] =
-          (gapMap[Math.max(0, gapMap.length - 1)] || 0) + 1;
-      } else {
-        gapMap.push(gapMap[gapMap.length - 1] || 0);
-      }
+const FILTER_OPTIONS = [
+  { value: "all", label: "All" },
+  { value: "mismatch", label: "Mismatches" },
+  { value: "insertion", label: "Insertions" },
+  { value: "deletion", label: "Deletions" },
+  { value: "gap", label: "Gaps" }
+];
+
+export function FindMismatches(props) {
+  const { alignmentJson, id, onFilterChange } = props;
+  const alignedSeqs = useMemo(
+    () => alignmentJson.map(t => t.alignmentData?.sequence || ""),
+    [alignmentJson]
+  );
+
+  const [activeFilter, setActiveFilter] = React.useState("all");
+
+  const allDifferences = useMemo(
+    () => groupConsecutiveDifferences(findAlignmentDifferences(alignedSeqs)),
+    [alignedSeqs]
+  );
+
+  const countsByType = useMemo(() => {
+    const counts = { all: 0, mismatch: 0, insertion: 0, deletion: 0, gap: 0 };
+    allDifferences.forEach(d => {
+      counts[d.type] = (counts[d.type] || 0) + 1;
+      counts.all++;
     });
-    return gapMap;
-  };
+    return counts;
+  }, [allDifferences]);
 
-  getMismatchList = (alignmentData, mismatches) => {
-    // getMismatchList = (alignmentId, alignments) => {
-    // let mismatchListAll = [];
-    // skip first sequence/ref seq, since there will be no mismatches
-    // for (let trackI = 1; trackI < alignments[alignmentId].alignmentTracks.length; trackI++) {
-    const mismatchList = [];
-    // const trackName = alignmentData.name;
-    // const editedTrackName = trackName.slice(trackName.indexOf("_") + 1);
+  const differences = useMemo(() => {
+    const filtered =
+      activeFilter === "all"
+        ? allDifferences
+        : allDifferences.filter(d => d.type === activeFilter);
+    return [{ position: -1, start: -1, end: -1, bases: [""] }, ...filtered];
+  }, [allDifferences, activeFilter]);
 
-    let getGaps = () => ({
-      gapsBefore: 0,
-      gapsInside: 0
-    });
-    const gapMap = this.getGapMap(alignmentData.sequence);
-    getGaps = rangeOrCaretPosition => {
-      if (typeof rangeOrCaretPosition !== "object") {
-        return {
-          gapsBefore: gapMap[Math.min(rangeOrCaretPosition, gapMap.length - 1)]
-        };
-      }
-      const { start, end } = rangeOrCaretPosition;
-      const toReturn = {
-        gapsBefore: gapMap[start],
-        gapsInside:
-          gapMap[Math.min(end, gapMap.length - 1)] -
-          gapMap[Math.min(start, gapMap.length - 1)]
-      };
-      return toReturn;
-    };
+  const currentCaretPosition = useSelector(
+    state =>
+      state.VectorEditor.__allEditorsOptions.alignments[id]?.caretPosition
+  );
 
-    const gapsBeforeSequence = getGaps(0).gapsBefore;
-    for (let mismatchI = 0; mismatchI < mismatches.length; mismatchI++) {
-      const mismatchEnd = mismatches[mismatchI].end;
-      const mismatchStart = mismatches[mismatchI].start;
-      const mismatchDifference = mismatchEnd - mismatchStart;
-      // display 'position' as 1-based but store 'start' & 'end' as 0-based
-      if (mismatchDifference === 0) {
-        mismatchList.push({
-          mismatches: mismatchStart + 1 - gapsBeforeSequence,
-          start: mismatchStart - gapsBeforeSequence,
-          end: mismatchStart - gapsBeforeSequence
-        });
-      } else {
-        for (let innerI = 0; innerI <= mismatchDifference; innerI++) {
-          mismatchList.push({
-            mismatches: mismatchStart + innerI + 1 - gapsBeforeSequence,
-            start: mismatchStart + innerI - gapsBeforeSequence,
-            end: mismatchStart + innerI - gapsBeforeSequence
-          });
-        }
-      }
-    }
-    return mismatchList;
-  };
+  const [currentIdx, setCurrentIdx] = React.useState(0);
 
-  render() {
-    const { mismatchList, schema } = this.state;
-    let tableOfMismatches;
-    if (mismatchList.length === 0) {
-      tableOfMismatches = null;
-    } else {
-      tableOfMismatches = (
-        <DataTable
-          maxHeight={168}
-          formName={"mismatchesTable"}
-          isSimple
-          compact
-          noRouter
-          // onRowSelect={this.handleMismatchClick}
-          schema={schema}
-          entities={mismatchList}
-        />
+  const currentDiff = differences[currentIdx];
+  const disablePrev = currentIdx <= 1;
+  const disableNext = currentIdx >= differences.length - 1;
+
+  useEffect(() => {
+    setCurrentIdx(0);
+  }, [activeFilter]);
+
+  useEffect(() => {
+    onFilterChange?.({ activeFilter });
+  }, [activeFilter, onFilterChange]);
+
+  useEffect(() => {
+    if (currentCaretPosition !== -1) {
+      const diffIdx = differences.findIndex(
+        (d, i) =>
+          i > 0 &&
+          currentCaretPosition >= d.start &&
+          currentCaretPosition <= d.end + 1
       );
+      if (diffIdx !== -1 && diffIdx !== currentIdx) {
+        setCurrentIdx(diffIdx);
+      }
     }
+  }, [currentCaretPosition, differences, currentIdx]);
 
-    return (
-      <div style={{ maxHeight: 180.8, overflowY: "scroll" }}>
-        {/* <div style={{ fontSize: 15, textAlign: "center" }}><b>Positions of Mismatches</b></div> */}
-        <div
-          style={{
-            // margin: 10,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center"
-          }}
-        >
-          <div style={{ width: 100, margin: 4 }}>
-            {/* <div style={{
-                                    paddingBottom: 10,
-                                    textOverflow: "ellipsis",
-                                    overflowY: "auto",
-                                    whiteSpace: "nowrap",
-                                    fontSize: 13,
-                                    textAlign: "center"
-                                }}>
-                                    <b>{mismatchList[0].name}</b>
-                                </div> */}
-            {tableOfMismatches}
+  const updateView = diff => {
+    const idx = differences.indexOf(diff);
+    const { start, end } = diff;
+    setCurrentIdx(idx);
+    updateCaretPosition({ start, end });
+    setTimeout(() => {
+      scrollToAlignmentSelection();
+    }, 0);
+  };
+
+  const prevDifference = () => {
+    const pivot =
+      currentCaretPosition >= 0
+        ? currentCaretPosition
+        : (differences[currentIdx]?.start ?? 0);
+    const prev = [...differences]
+      .reverse()
+      .find(d => d.start >= 0 && d.start < pivot);
+    if (prev) updateView(prev);
+  };
+
+  const nextDifference = () => {
+    const pivot =
+      currentCaretPosition >= 0
+        ? currentCaretPosition
+        : (differences[currentIdx]?.start ?? -1);
+    const next = differences.find(d => d.start > pivot && d.start >= 0);
+    if (next) updateView(next);
+  };
+
+  const noDifferences = differences.length <= 1;
+  const activeOption = FILTER_OPTIONS.find(o => o.value === activeFilter);
+  const activeLabel = activeOption?.label ?? "Differences";
+
+  const filterMenu = (
+    <Menu>
+      {FILTER_OPTIONS.map(({ value, label }) => {
+        const count = countsByType[value] ?? 0;
+        const isActive = activeFilter === value;
+        return (
+          <MenuItem
+            key={value}
+            active={isActive}
+            onClick={() => setActiveFilter(value)}
+            text={
+              <span className="veDiffMenuItem-inner">
+                {label}
+                <Tag round minimal style={{ marginLeft: 6 }}>
+                  {count}
+                </Tag>
+              </span>
+            }
+          />
+        );
+      })}
+    </Menu>
+  );
+
+  return (
+    <div className="veDiffNavigator">
+      {/* Filter dropdown — single button replacing 5 filter chips */}
+      <Popover
+        minimal
+        position={Position.BOTTOM_LEFT}
+        content={filterMenu}
+        target={
+          <Button
+            minimal
+            data-tip="Filter Difference Type"
+            small
+            rightIcon="caret-down"
+            className="veDiffFilter-trigger"
+          >
+            {activeLabel}
+          </Button>
+        }
+      />
+
+      {/* Navigation control */}
+      {noDifferences ? (
+        <span className="veDiffNav-empty">
+          no{" "}
+          {activeFilter === "all" ? "differences" : activeLabel.toLowerCase()}
+        </span>
+      ) : (
+        <div className="veDiffNav">
+          <Button
+            minimal
+            small
+            data-tip="Previous Difference"
+            icon="arrow-left"
+            intent={Intent.PRIMARY}
+            onClick={prevDifference}
+            disabled={disablePrev}
+          />
+          <div className="veDiffNav-center">
+            <span className="veDiffNav-fraction">
+              {currentIdx}
+              <span className="veDiffNav-sep">/</span>
+              {differences.length - 1}
+            </span>
+            {currentDiff?.start > -1 && (
+              <span className="veDiffNav-pos">:{currentDiff.start + 1}</span>
+            )}
           </div>
+          <Button
+            minimal
+            small
+            data-tip="Next Difference"
+            icon="arrow-right"
+            intent={Intent.PRIMARY}
+            onClick={nextDifference}
+            disabled={disableNext}
+          />
         </div>
-      </div>
-    );
-  }
+      )}
+    </div>
+  );
 }
 
-export default withSelectedEntities("mismatchesTable")(Mismatches);
+export default FindMismatches;

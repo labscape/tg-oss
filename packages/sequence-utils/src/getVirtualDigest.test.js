@@ -1,11 +1,9 @@
-import chaiSubset from "chai-subset";
 import * as chai from "chai";
 
 //UNDER CONSTRUCTION
 import getVirtualDigest from "./getVirtualDigest";
 
 chai.should();
-chai.use(chaiSubset);
 
 describe("getVirtualDigest", () => {
   // it('should be further developed', function() {

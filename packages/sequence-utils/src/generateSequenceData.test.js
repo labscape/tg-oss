@@ -1,10 +1,8 @@
 import generateSequenceData from "./generateSequenceData";
 import * as chai from "chai";
-import chaiSubset from "chai-subset";
 import { map } from "lodash-es";
 
 chai.should();
-chai.use(chaiSubset);
 
 describe("generateSequenceData", () => {
   it("should generate some nice random data", () => {

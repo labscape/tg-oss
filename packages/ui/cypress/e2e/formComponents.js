@@ -1,4 +1,3 @@
-/* eslint-disable cypress/unsafe-to-chain-command */
 describe("formComponents", () => {
   beforeEach(() => {
     cy.visit("#/FormComponents");

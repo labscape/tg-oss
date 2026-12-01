@@ -20,7 +20,8 @@ describe("editing", function () {
 
   it(`should return focus correctly after typing in chars in circular view`, () => {
     cy.get(`[data-test="cutsiteHideShowTool"]`).click();
-    cy.contains(".veCircularView text", "Part 0").click();
+    cy.contains(".veCircularView text", "Part 0").realClick();
+    cy.get("body").should("not.have.class", "sequenceDragging");
     cy.contains(".veCircularView text", "Part 0")
       .closest(".veVectorInteractionWrapper")
       .type("t", { passThru: true });
@@ -36,8 +37,9 @@ describe("editing", function () {
     cy.focused().find(".veCircularView"); //the circular view should still be focused
   });
   it(`should return focus correctly after typing in chars in row view`, () => {
+    cy.contains(".veRowView text", "Part 0").realClick();
+    cy.get("body").should("not.have.class", "sequenceDragging");
     cy.contains(".veRowView text", "Part 0")
-      .click()
       .closest(".veVectorInteractionWrapper")
       .type("t", { passThru: true });
     // eslint-disable-next-line cypress/no-unnecessary-waiting

@@ -2,8 +2,6 @@ import jbeiXmlToJson from "../src/jbeiXmlToJson";
 import path from "path";
 import fs from "fs";
 import * as chai from "chai";
-import chaiSubset from "chai-subset";
-chai.use(chaiSubset);
 chai.use(require("chai-things"));
 chai.should();
 

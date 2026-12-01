@@ -1,5 +1,4 @@
-//tnr: taken from https://github.com/angus-c/waldojs (not using waldojs as it is not being maintained and pulled in nasty babel runtime transforms)
-/* eslint-disable eqeqeq */
+// TODO: taken from https://github.com/angus-c/waldojs (not using waldojs as it is not being maintained and pulled in nasty babel runtime transforms)
 import { isEqual } from "lodash-es";
 
 class Match {

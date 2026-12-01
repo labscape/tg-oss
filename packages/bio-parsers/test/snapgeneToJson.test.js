@@ -6,9 +6,7 @@ import snapgeneToJson from "../src/snapgeneToJson";
 import path from "path";
 import fs from "fs";
 import * as chai from "chai";
-import chaiSubset from "chai-subset";
 chai.use(require("chai-things"));
-chai.use(chaiSubset);
 chai.should();
 
 describe("snapgene file parser", function () {
@@ -272,6 +270,28 @@ describe("snapgene file parser", function () {
         strand: 1,
         type: "misc_feature",
         arrowheadType: "NONE"
+      }
+    ]);
+  });
+  it("should parse colors correctly from comparison_output.dna", async function () {
+    const fileObj = fs.readFileSync(
+      path.join(__dirname, "./testData/dna/comparison_output.dna")
+    );
+    const result = await snapgeneToJson(fileObj, {
+      fileName: "comparison_output.dna"
+    });
+    result[0].parsedSequence.features.should.containSubset([
+      {
+        name: "ADH1 terminator",
+        color: "#00FF00"
+      },
+      {
+        name: "URA3",
+        color: "#00FF00"
+      },
+      {
+        name: "AmpR",
+        color: "#FF0000"
       }
     ]);
   });

@@ -97,6 +97,8 @@ h6 {
 }
 
 .demo-area-container {
+  /* it has width and height 100% and a padding (tg-oss-ui's CSS doesn't set border-box on the page) */
+  box-sizing: border-box;
   height: 100%;
   overflow: auto;
 }

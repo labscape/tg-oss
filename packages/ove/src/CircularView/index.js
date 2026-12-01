@@ -18,7 +18,7 @@ import {
   getMiddleOfRange,
   getSequenceWithinRange,
   trimRangeByAnotherRange
-} from "@teselagen/range-utils";
+} from "@opencloning/tg-oss-range-utils";
 import React, { useEffect, useRef, useState } from "react";
 import Draggable from "react-draggable";
 import withEditorInteractions from "../withEditorInteractions";
@@ -96,6 +96,7 @@ function getNearestCursorPositionToMouseEvent(
     nearestCaretPos = Math.round(nearestCaretPos / 3) * 3;
   }
 
+  const parent = event.target.parentNode;
   callback({
     updateSelectionOrCaret,
     caretPosition,
@@ -105,13 +106,13 @@ function getNearestCursorPositionToMouseEvent(
     sequenceLength,
     event,
     doNotWrapOrigin: !(sequenceData && sequenceData.circular),
-    className: event.target.parentNode.className.animVal,
+    className: parent?.className?.animVal,
     shiftHeld: event.shiftKey,
     nearestCaretPos,
-    selectionStartGrabbed: event.target.parentNode.classList.contains(
+    selectionStartGrabbed: parent?.classList?.contains(
       draggableClassnames.selectionStart
     ),
-    selectionEndGrabbed: event.target.parentNode.classList.contains(
+    selectionEndGrabbed: parent?.classList?.contains(
       draggableClassnames.selectionEnd
     )
   });
@@ -241,7 +242,8 @@ export function CircularView(props) {
   }
   const innerRadius = radius - 10;
   const initialRadius = radius;
-  const showSeq = rangeToShowLength < 140 && (isZoomedIn || sequenceLength < 50);
+  const showSeq =
+    rangeToShowLength < 140 && (isZoomedIn || sequenceLength < 50);
   const showSeqText = rangeToShowLength < 80;
 
   //RENDERING CONCEPTS:
@@ -521,7 +523,7 @@ export function CircularView(props) {
             : limits[layerName]) ||
             50);
         const [trimmedAndParedAnns, paredDown] = maxToShow
-          ? pareDownAnnotations(trimmedAnnotations, maxToShow)
+          ? pareDownAnnotations(trimmedAnnotations, maxToShow, sequenceLength)
           : [trimmedAnnotations];
 
         if (paredDown) {
@@ -564,7 +566,7 @@ export function CircularView(props) {
       if (results) {
         // //update the radius, labels, and svg
         radius += results.height || 0;
-        //tnr: we had been storing labels as a keyed-by-id object but that caused parts and features with the same id to override eachother
+        // TODO: we had been storing labels as a keyed-by-id object but that caused parts and features with the same id to override eachother
         labels = [...map(labels), ...map(results.labels || {})];
         comp = results.component === undefined ? results : results.component;
       }
@@ -650,7 +652,7 @@ export function CircularView(props) {
     }
   }
 
-  //tnr: Make the radius have a minimum so the empty yellow axis circle doesn't take up the entire screen
+  // TODO: Make the radius have a minimum so the empty yellow axis circle doesn't take up the entire screen
   if (radius < 150) radius = 150;
   const widthToUse = Math.max(Number(width) || 300);
   const heightToUse = Math.max(Number(height) || 300);
@@ -703,6 +705,7 @@ export function CircularView(props) {
   );
 
   const target = React.useRef();
+  const draggableRef = React.useRef();
 
   usePinch(
     ({ delta: [d], event }) => {
@@ -748,7 +751,11 @@ export function CircularView(props) {
             }
           : undefined
       }
-      className={classNames("veCircularView", props.className)}
+      className={classNames(
+        "veCircularView",
+        "tg-base-styles",
+        props.className
+      )}
     >
       {!hideName && isZoomedIn && nameEl}
 
@@ -807,6 +814,7 @@ export function CircularView(props) {
         />
       )}
       <Draggable
+        nodeRef={draggableRef}
         // enableUserSelectHack={false} //needed to prevent the input bubble from losing focus post user drag
         bounds={{ top: 0, left: 0, right: 0, bottom: 0 }}
         onDrag={event => {
@@ -822,7 +830,12 @@ export function CircularView(props) {
         onStop={editorDragStopped}
       >
         <div
-          ref={withZoomCircularView && hasZoomableLength ? target : undefined}
+          ref={node => {
+            draggableRef.current = node;
+            if (withZoomCircularView && hasZoomableLength) {
+              target.current = node;
+            }
+          }}
         >
           <svg
             key="circViewSvg"

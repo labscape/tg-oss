@@ -83,22 +83,17 @@ describe("editor", function () {
     cy.get(`[data-test="cutsiteHideShowTool"]`).click();
     cy.tgToggle("onSelectionOrCaretChanged");
 
+    const callbackMsg = (start, end) =>
+      `onSelectionOrCaretChanged callback triggered caretPosition:-1 selectionLayer: start: ${start} end: ${end}`;
+
     cy.contains(".veLabelText", "Part 0").click();
-    cy.contains(
-      "onSelectionOrCaretChanged callback triggered caretPosition:-1 selectionLayer: start: 10 end: 30"
-    );
-    cy.get(".bp3-toast .bp3-icon-cross").click();
+    cy.closeToast(callbackMsg(10, 30));
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(0);
     cy.get("body").type("{meta}/").focused().type("select inverse{enter}");
-    cy.contains(
-      "onSelectionOrCaretChanged callback triggered caretPosition:-1 selectionLayer: start: 31 end: 9"
-    );
-    cy.get(".bp3-toast .bp3-icon-cross").click();
+    cy.closeToast(callbackMsg(31, 9));
     cy.contains("button", "Select Inverse").click();
-    cy.contains(
-      "onSelectionOrCaretChanged callback triggered caretPosition:-1 selectionLayer: start: 10 end: 30 "
-    );
+    cy.contains(".bp3-toast:not(.bp3-toast-exit)", callbackMsg(10, 30));
   });
   it(`should allow you to view, but not edit features/parts/primers when in read only mode`, () => {
     cy.tgToggle("readOnly");
@@ -202,9 +197,9 @@ describe("editor", function () {
     cy.contains(".bp3-menu-item", "Create").trigger("mouseover");
     cy.contains(".bp3-menu-item", "New Primer").click();
     cy.get('.bp3-dialog input[label="Name"]')
-      .should('exist')
+      .should("exist")
       .click()
-      .type('new primer', { delay: 20 });
+      .type("new primer", { delay: 20 });
     // cy.focused().type("new primer", { force: true});
     cy.contains(".bp3-dialog button", "Save").click();
     cy.contains("beforeAnnotationCreate callback triggered for primers");

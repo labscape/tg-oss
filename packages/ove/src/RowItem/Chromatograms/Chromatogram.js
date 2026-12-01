@@ -1,4 +1,4 @@
-import { showContextMenu } from "@teselagen/ui";
+import { showContextMenu } from "@opencloning/tg-oss-ui";
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@blueprintjs/core";
 import {
@@ -114,7 +114,7 @@ export default function Chromatogram(props) {
           // left: posOfSeqRead,
           display: "inline-block"
         }}
-        // tnr comment back in for start of tooltip work
+        // TODO: comment back in for start of tooltip work
         // onMouseEnter={() => {
         //   this.setState({ showTooltip: true });
         // }}
@@ -162,7 +162,7 @@ export default function Chromatogram(props) {
         //   if (n) this.chromatogramRef = n;
         // }}
       >
-        {/* tnr comment back in for start of tooltip work {this.state.showTooltip && (
+        {/* TODO: comment back in for start of tooltip work {this.state.showTooltip && (
           <div
             style={{
               position: "absolute",
@@ -244,7 +244,6 @@ function drawTrace({
       const hasGaps = gapsBefore !== gapsAt;
       const traceLength = traceForIndex.length;
       const tracePointSpacing = charWidth / traceLength;
-      // eslint-disable-next-line no-loop-func
       traceForIndex.forEach((_tracePoint, tracePointIndex) => {
         const tracePoint = scaledHeight - scalePct * _tracePoint;
         if (hasGaps && tracePointIndex === 0) {

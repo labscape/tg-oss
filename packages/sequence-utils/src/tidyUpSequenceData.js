@@ -1,5 +1,5 @@
 // tnrtodo: figure out where to insert this validation exactly..
-import shortid from "shortid";
+import { nanoid } from "nanoid";
 
 import getAminoAcidDataForEachBaseOfDna from "./getAminoAcidDataForEachBaseOfDna";
 import { cloneDeep, flatMap } from "lodash-es";
@@ -9,7 +9,7 @@ import tidyUpAnnotation from "./tidyUpAnnotation";
 import getDegenerateDnaStringFromAaString from "./getDegenerateDnaStringFromAAString";
 import { getFeatureTypes } from "./featureTypesAndColors";
 import getAminoAcidStringFromSequenceString from "./getAminoAcidStringFromSequenceString";
-import { expandOrContractRangeByLength } from "@teselagen/range-utils";
+import { expandOrContractRangeByLength } from "@opencloning/tg-oss-range-utils";
 
 export default function tidyUpSequenceData(pSeqData, options = {}) {
   const {
@@ -98,10 +98,7 @@ export default function tidyUpSequenceData(pSeqData, options = {}) {
     : seqData.proteinSequence.length;
   if (
     seqData.circular === "false" ||
-    /* eslint-disable eqeqeq*/
-
     seqData.circular == -1 ||
-    /* eslint-enable eqeqeq*/
     seqData.circular === false ||
     (!seqData.circular && seqData.sequenceTypeCode !== "CIRCULAR_DNA")
   ) {
@@ -166,7 +163,7 @@ export default function tidyUpSequenceData(pSeqData, options = {}) {
         if (item.id || item.id === 0) {
           itemId = item.id;
         } else {
-          itemId = shortid();
+          itemId = nanoid();
           if (!doNotProvideIdsForAnnotations) {
             item.id = itemId; //assign the newly created id to the item
           }

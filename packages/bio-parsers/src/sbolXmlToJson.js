@@ -1,4 +1,3 @@
-/* eslint-disable no-var*/
 import validateSequenceArray from "./utils/validateSequenceArray";
 import searchWholeObjByName, {
   searchWholeObjByNameSimple,

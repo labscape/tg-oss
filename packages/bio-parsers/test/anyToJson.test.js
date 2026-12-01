@@ -8,10 +8,8 @@ import assert from "assert";
 import * as chai from "chai";
 import example1OutputChromatogram from "./testData/ab1/example1_output_chromatogram.json";
 import ab1ToJson from "../src/ab1ToJson";
-import chaiSubset from "chai-subset";
 chai.use(require("chai-things"));
 
-chai.use(chaiSubset);
 chai.should();
 
 describe("anyToJsonPromise", function () {

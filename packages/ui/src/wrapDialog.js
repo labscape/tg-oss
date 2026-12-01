@@ -38,7 +38,6 @@ export default (topLevelDialogProps = {}) =>
                   return doNotTriggerClick();
               }
               const parentEl = r.current?.closest(".bp3-dialog-container");
-              // eslint-disable-next-line no-inner-declarations
               function triggerClick() {
                 parentEl?.querySelector(`button[type='submit']`).click();
               }

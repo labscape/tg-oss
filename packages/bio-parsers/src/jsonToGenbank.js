@@ -1,11 +1,18 @@
-/* eslint-disable no-var*/
-import { get, cloneDeep, map, each, isObject, flatMap } from "lodash-es";
+import {
+  get,
+  cloneDeep,
+  map,
+  each,
+  isObject,
+  flatMap,
+  partition
+} from "lodash-es";
 import color from "color";
 
 import pragmasAndTypes from "./utils/pragmasAndTypes.js";
 import { mangleOrStripUrls } from "./utils/unmangleUrls.js";
 import { reformatName } from "./utils/NameUtils.js";
-import { getFeatureToColorMap } from "@teselagen/sequence-utils";
+import { getFeatureToColorMap } from "@opencloning/tg-oss-sequence-utils";
 
 const StringUtil = {
   /** Trims white space at beginning and end of string
@@ -76,6 +83,47 @@ function cutUpStr(val, start, end) {
   return val.slice(start, end);
 }
 
+export function featureToGenbankLocationString(feat, options) {
+  const { inclusive1BasedStart, inclusive1BasedEnd, isProtein } = options;
+  let locStr = "";
+
+  if (feat.locations && feat.locations.length > 1) {
+    feat.locations.forEach((loc, i) => {
+      locStr +=
+        getProteinStart(
+          parseInt(loc.start, 10) + (inclusive1BasedStart ? 0 : 1),
+          isProtein
+        ) +
+        ".." +
+        getProteinEnd(
+          parseInt(loc.end, 10) + (inclusive1BasedEnd ? 0 : 1),
+          isProtein
+        );
+
+      if (i !== feat.locations.length - 1) {
+        locStr += ",";
+      }
+    });
+    locStr = "join(" + locStr + ")";
+  } else {
+    locStr +=
+      getProteinStart(
+        parseInt(feat.start, 10) + (inclusive1BasedStart ? 0 : 1),
+        isProtein
+      ) +
+      ".." +
+      getProteinEnd(
+        parseInt(feat.end, 10) + (inclusive1BasedEnd ? 0 : 1),
+        isProtein
+      );
+  }
+
+  if (feat.strand === -1) {
+    locStr = "complement(" + locStr + ")";
+  }
+  return locStr;
+}
+
 export default function (_serSeq, options) {
   options = options || {};
   options.reformatSeqName = options.reformatSeqName !== false;
@@ -109,9 +157,12 @@ export default function (_serSeq, options) {
       lines.push("VERSION  " + serSeq.version);
     }
 
-    if (serSeq.extraLines) {
-      lines = lines.concat(serSeq.extraLines);
-    }
+    // BASE COUNT is part of the sequence section, even when imported as an extra line.
+    const [baseCountLines, headerLines] = partition(
+      [].concat(serSeq.extraLines || []),
+      line => /^BASE COUNT(?:[ \t]|$)/.test(line)
+    );
+    lines = lines.concat(headerLines);
     if (serSeq.comments) {
       serSeq.comments.forEach(function (comment) {
         lines.push("COMMENT             " + comment);
@@ -170,7 +221,7 @@ export default function (_serSeq, options) {
       );
     });
 
-    lines.push("ORIGIN      ");
+    lines = lines.concat(baseCountLines, "ORIGIN      ");
     for (let i = 0; i < serSeq.sequence.length; i = i + 60) {
       const line = [];
       const ind = StringUtil.lpad("" + (i + 1), " ", 9);
@@ -325,49 +376,8 @@ function featureToGenbankString(feat, options) {
   const line =
     "     " +
     StringUtil.rpad(feat.type || "misc_feature", " ", options.featurePadLength);
-  let locStr = "";
 
-  //for(var i=0;i<feat.locations.length;i++) {
-  //	var loc = feat.locations[i];
-  //	locStr.push((loc.start+1) + '..' + loc.end);
-  //}
-
-  if (feat.locations && feat.locations.length > 1) {
-    feat.locations.forEach((loc, i) => {
-      locStr +=
-        getProteinStart(
-          parseInt(loc.start, 10) + (options.inclusive1BasedStart ? 0 : 1),
-          options.isProtein
-        ) +
-        ".." +
-        getProteinEnd(
-          parseInt(loc.end, 10) + (options.inclusive1BasedEnd ? 0 : 1),
-          options.isProtein
-        );
-
-      if (i !== feat.locations.length - 1) {
-        locStr += ",";
-      }
-    });
-    locStr = "join(" + locStr + ")";
-  } else {
-    locStr +=
-      getProteinStart(
-        parseInt(feat.start, 10) + (options.inclusive1BasedStart ? 0 : 1),
-        options.isProtein
-      ) +
-      ".." +
-      getProteinEnd(
-        parseInt(feat.end, 10) + (options.inclusive1BasedEnd ? 0 : 1),
-        options.isProtein
-      );
-  }
-
-  // locStr = locStr.join(",");
-
-  if (feat.strand === -1) {
-    locStr = "complement(" + locStr + ")";
-  }
+  const locStr = featureToGenbankLocationString(feat, options);
 
   lines.push(line + locStr);
 

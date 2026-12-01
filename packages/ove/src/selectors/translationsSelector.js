@@ -1,16 +1,16 @@
 import { reduce, mapValues } from "lodash-es";
-import uuid from "shortid";
+import { nanoid } from "nanoid";
 import sequenceSelector from "./sequenceSelector";
 import orfsSelector from "./orfsSelector";
 import { createSelector } from "reselect";
 
-import { getAminoAcidDataForEachBaseOfDna } from "@teselagen/sequence-utils";
+import { getAminoAcidDataForEachBaseOfDna } from "@opencloning/tg-oss-sequence-utils";
 import translationsRawSelector from "./translationsRawSelector";
 import translationSearchMatchesSelector from "./translationSearchMatchesSelector";
 import {
   expandOrContractRangeByLength,
   normalizePositionByRangeLength
-} from "@teselagen/range-utils";
+} from "@opencloning/tg-oss-range-utils";
 import cdsFeaturesSelector from "./cdsFeaturesSelector";
 import circularSelector from "./circularSelector";
 
@@ -30,7 +30,7 @@ function translationsSelector(
   const translationsToPass = {
     ...translationSearchMatches.reduce((acc, match) => {
       if (!match) return acc;
-      const id = match.id || uuid();
+      const id = match.id || nanoid();
       acc[id] = {
         ...match,
         id,
@@ -81,7 +81,7 @@ function translationsSelector(
       (acc, isActive, frameName) => {
         const frameOffset = Number(frameName);
         if (isActive) {
-          const id = uuid();
+          const id = nanoid();
           acc[id] = {
             id,
             start:

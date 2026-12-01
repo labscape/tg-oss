@@ -21,15 +21,21 @@ import {
   AnchorButton,
   EditableText
 } from "@blueprintjs/core";
-import { InfoHelper, Loading, showContextMenu, withStore } from "@teselagen/ui";
+import {
+  InfoHelper,
+  Loading,
+  showContextMenu,
+  withStore
+} from "@opencloning/tg-oss-ui";
 import { store as _store } from "@risingstack/react-easy-state";
 import { throttle, map, some, isFunction, unset, omit } from "lodash-es";
-import { getSequenceDataBetweenRange } from "@teselagen/sequence-utils";
+import { getSequenceDataBetweenRange } from "@opencloning/tg-oss-sequence-utils";
 import ReactList from "@teselagen/react-list";
-import ReactDOM from "react-dom";
 
 import { NonReduxEnhancedLinearView } from "../LinearView";
 import Minimap, { getTrimmedRangesToDisplay } from "./Minimap";
+import FindMismatches from "./Mismatches";
+import AlignmentSearchBar from "./AlignmentSearchBar";
 import { compose, branch, renderComponent } from "recompose";
 import AlignmentVisibilityTool from "./AlignmentVisibilityTool";
 import * as alignmentActions from "../redux/alignments";
@@ -79,6 +85,9 @@ import {
   getLabileSites,
   parseTracks
 } from "../utils/getAlignedAminoAcidSequenceProps";
+
+// the track name column can be dragged narrower, but never below this
+const MIN_NAME_DIV_WIDTH = 50;
 
 let charWidthInLinearViewDefault = 12;
 try {
@@ -160,6 +169,12 @@ export const AlignmentView = props => {
   const [tempTrimBefore, setTempTrimBefore] = useState({});
   const [tempTrimAfter, setTempTrimAfter] = useState({});
   const [tempTrimmingCaret, setTempTrimmingCaret] = useState({});
+  const [searchMatchLayers, setSearchMatchLayers] = React.useState([]);
+  const [activeFilterType, setActiveFilterType] = useState("all");
+
+  const handleFilterChange = useCallback(({ activeFilter }) => {
+    setActiveFilterType(activeFilter);
+  }, []);
   const bindOutsideChangeHelper = useRef({});
   const alignmentHolder = useRef(null);
   const alignmentHolderTop = useRef(null);
@@ -179,6 +194,12 @@ export const AlignmentView = props => {
       verticalVisibleRange: { start: 0, end: 0 }
     })
   );
+  // the visible part of the tracks (used to render only what's in view) is
+  // everything right of the name column, so keep it in sync with both widths
+  useEffect(() => {
+    // width is 0 until the ResizeSensor reports the real size
+    easyStore.current.viewportWidth = width ? width - nameDivWidth : 400;
+  }, [width, nameDivWidth]);
 
   const [propertySidePanel, setPropertySidePanel] = useState({
     isOpen: false,
@@ -937,7 +958,9 @@ export const AlignmentView = props => {
           </div>
           <HorizontalPanelDragHandle
             onDrag={({ dx }) => {
-              setNameDivWidth(Math.min(nameDivWidth - dx, width - 20));
+              setNameDivWidth(w =>
+                Math.max(MIN_NAME_DIV_WIDTH, Math.min(w - dx, width - 20))
+              );
             }}
           />
         </div>
@@ -1014,7 +1037,16 @@ export const AlignmentView = props => {
                   chromatogramData
                 })
               : linearViewOptions))}
-          additionalSelectionLayers={additionalSelectionLayers}
+          additionalSelectionLayers={[
+            ...(i !== 0
+              ? (additionalSelectionLayers || []).filter(layer =>
+                  activeFilterType === "all"
+                    ? layer.differenceType !== "gap"
+                    : layer.differenceType === activeFilterType
+                )
+              : additionalSelectionLayers || []),
+            ...(searchMatchLayers || [])
+          ]}
           dimensions={{
             width: linearViewWidth
           }}
@@ -1041,7 +1073,6 @@ export const AlignmentView = props => {
   };
 
   const handleResize = throttle(([e]) => {
-    easyStore.current.viewportWidth = e.contentRect.width - nameDivWidth || 400;
     setWidth(e.contentRect.width);
   }, 200);
 
@@ -1303,6 +1334,7 @@ export const AlignmentView = props => {
             onScroll={isTemplate ? handleTopScroll : handleScroll}
           >
             <ReactDraggable
+              nodeRef={veTracksAndAlignmentHolder}
               disabled={isTrackDragging}
               bounds={{ top: 0, left: 0, right: 0, bottom: 0 }}
               onDrag={
@@ -1485,9 +1517,8 @@ export const AlignmentView = props => {
                   <ReactList
                     ref={c => {
                       InfiniteScroller.current = c;
-                      const domNode = ReactDOM.findDOMNode(c);
-                      if (domNode instanceof HTMLElement) {
-                        drop_provided.innerRef(domNode);
+                      if (c?.el instanceof HTMLElement) {
+                        drop_provided.innerRef(c.el);
                       }
                     }}
                     type="variable"
@@ -1571,6 +1602,7 @@ export const AlignmentView = props => {
   return (
     <PinchHelper {...pinchHandler}>
       <div
+        className="tg-base-styles"
         style={{
           display: "flex",
           flexDirection: "row"
@@ -1614,7 +1646,7 @@ export const AlignmentView = props => {
                     display: "flex",
                     minHeight: "32px",
                     width: "100%",
-                    flexWrap: "nowrap",
+                    flexWrap: "wrap",
                     flexDirection: "row",
                     flex: "0 0 auto"
                   }}
@@ -1747,6 +1779,16 @@ export const AlignmentView = props => {
                       {...alignmentVisibilityToolOptions}
                     />
                   )}
+                  <AlignmentSearchBar
+                    alignmentTracks={alignmentTracks}
+                    id={id}
+                    setSearchMatchLayers={setSearchMatchLayers}
+                  />
+                  <FindMismatches
+                    alignmentJson={alignmentTracks}
+                    id={id}
+                    onFilterChange={handleFilterChange}
+                  />
                   {additionalTopEl}
                   {saveMessage && (
                     <div
@@ -1857,6 +1899,7 @@ export const AlignmentView = props => {
                     </>
                   }
                   alignmentTracks={alignmentTracks}
+                  activeFilterType={activeFilterType}
                   dimensions={{
                     width: Math.max(width, 10) || 10
                   }}
@@ -2080,7 +2123,12 @@ export default compose(
     ({ noTracks }) => noTracks,
     renderComponent(() => {
       return (
-        <div style={{ minHeight: 30, minWidth: 150 }}>"No Tracks Found"</div>
+        <div
+          className="tg-base-styles"
+          style={{ minHeight: 30, minWidth: 150 }}
+        >
+          "No Tracks Found"
+        </div>
       );
     })
   ),

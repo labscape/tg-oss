@@ -1,5 +1,5 @@
 import { debounce, find, get, some, isArray } from "lodash-es";
-import { showContextMenu } from "@teselagen/ui";
+import { showContextMenu } from "@opencloning/tg-oss-ui";
 import {
   Button,
   ButtonGroup,
@@ -8,7 +8,6 @@ import {
   Tooltip,
   ContextMenu
 } from "@blueprintjs/core";
-import PropTypes from "prop-types";
 
 import VersionHistoryView from "../VersionHistoryView";
 import { importSequenceFromFile } from "../withEditorProps";
@@ -19,18 +18,16 @@ import "../Reflex/reflex-styles.css";
 
 import React from "react";
 import AlignmentView from "../AlignmentView";
-// import * as customIcons from "@teselagen/ui";
+// import * as customIcons from "@opencloning/tg-oss-ui";
 // import { Button } from "@blueprintjs/core";
 import { compose } from "redux";
-//tnr: this can be removed once https://github.com/leefsmp/Re-Flex/pull/30 is merged and deployed
-/* eslint-disable */
+// TODO: this can be removed once https://github.com/leefsmp/Re-Flex/pull/30 is merged and deployed
 import { connectToEditor, handleSave } from "../withEditorProps";
 import { withHandlers } from "recompose";
 
 import CommandHotkeyHandler from "./CommandHotkeyHandler";
 
 import { ReflexContainer, ReflexSplitter, ReflexElement } from "../Reflex";
-/* eslint-enable */
 
 import { flatMap, map, filter, pick, camelCase } from "lodash-es";
 
@@ -59,6 +56,9 @@ import { tabHeight } from "../constants";
 //   const {whyDidYouUpdate} = require('why-did-you-update');
 //   whyDidYouUpdate(React);
 // }
+
+const OVE_EDITOR_MOUNTED_CLASS = "tg-ove-editor-mounted";
+let mountedEditorCount = 0;
 
 const _panelMap = {
   circular: {
@@ -121,10 +121,6 @@ export class Editor extends React.Component {
     return [];
   };
 
-  getChildContext() {
-    //tnrtodo this will need to be updated once blueprint uses the react 16 api
-    return { blueprintPortalClassName: "ove-portal" };
-  }
   componentDidUpdate(prevProps) {
     if (
       this.props.initialAnnotationToEdit &&
@@ -163,6 +159,9 @@ export class Editor extends React.Component {
   }, 100);
 
   componentDidMount() {
+    mountedEditorCount += 1;
+    document.body.classList.add(OVE_EDITOR_MOUNTED_CLASS);
+
     if (isMobile()) {
       let firstActivePanelId;
       some(this.getPanelsToShow()[0], panel => {
@@ -214,6 +213,10 @@ export class Editor extends React.Component {
   }
   componentWillUnmount() {
     window.removeEventListener("resize", this.updateDimensions);
+    mountedEditorCount = Math.max(0, mountedEditorCount - 1);
+    if (mountedEditorCount === 0) {
+      document.body.classList.remove(OVE_EDITOR_MOUNTED_CLASS);
+    }
   }
 
   onTabDragStart = () => {
@@ -431,7 +434,7 @@ export class Editor extends React.Component {
       }
     };
     try {
-      //tnr: fixes https://github.com/TeselaGen/openVectorEditor/issues/689
+      // TODO: fixes https://github.com/TeselaGen/openVectorEditor/issues/689
       if (previewModeFullscreen) {
         window.document.body.classList.add("tg-no-scroll-body");
       } else {
@@ -444,7 +447,10 @@ export class Editor extends React.Component {
     if (withPreviewMode && !previewModeFullscreen) {
       this.inPreviewMode = true;
       return (
-        <div style={{ ...style }} className="preview-mode-container">
+        <div
+          style={{ ...style }}
+          className="preview-mode-container tg-base-styles"
+        >
           <div style={{ position: "relative" }}>
             <div className="preview-mode-buttons">
               <ButtonGroup className="preview-mode-view-fullscreen">
@@ -890,7 +896,7 @@ export class Editor extends React.Component {
             }),
             ...style
           }}
-          className={`veEditor ${editorName} ${
+          className={`veEditor tg-base-styles ${editorName} ${
             previewModeFullscreen ? "previewModeFullscreen" : ""
           }`}
         >
@@ -982,10 +988,6 @@ export class Editor extends React.Component {
     );
   }
 }
-
-Editor.childContextTypes = {
-  blueprintPortalClassName: PropTypes.string
-};
 
 export default compose(
   connectToEditor(

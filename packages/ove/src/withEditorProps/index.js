@@ -1,17 +1,17 @@
-import { getFeatureToColorMap } from "@teselagen/sequence-utils";
+import { getFeatureToColorMap } from "@opencloning/tg-oss-sequence-utils";
 import {
   anyToJson,
   jsonToGenbank,
   jsonToFasta,
   cleanUpTeselagenJsonForExport
-} from "@teselagen/bio-parsers";
+} from "@opencloning/tg-oss-bio-parsers";
 import FileSaver from "file-saver";
 
 import { bindActionCreators } from "redux";
 import { connect } from "react-redux";
 import { compose, withHandlers, withProps } from "recompose";
 import { getFormValues /* formValueSelector */ } from "redux-form";
-import { showConfirmationDialog } from "@teselagen/ui";
+import { showConfirmationDialog } from "@opencloning/tg-oss-ui";
 import { some, map, keyBy, omit, isArray, noop } from "lodash-es";
 import {
   tidyUpSequenceData,
@@ -19,15 +19,15 @@ import {
   insertSequenceDataAtPositionOrRange,
   getReverseComplementSequenceAndAnnotations,
   rotateSequenceDataToPosition
-} from "@teselagen/sequence-utils";
+} from "@opencloning/tg-oss-sequence-utils";
 import { Intent } from "@blueprintjs/core";
 import {
   convertRangeTo0Based,
   getRangeLength,
   invertRange,
   normalizeRange
-} from "@teselagen/range-utils";
-import shortid from "shortid";
+} from "@opencloning/tg-oss-range-utils";
+import { nanoid } from "nanoid";
 
 import addMetaToActionCreators from "../redux/utils/addMetaToActionCreators";
 import { actions, editorReducer } from "../redux";
@@ -271,7 +271,7 @@ export const importSequenceFromFile =
       }
 
       if (seqData) {
-        seqData.stateTrackingId = shortid();
+        seqData.stateTrackingId = nanoid();
         updateEditor(
           {
             getState: () => ({ VectorEditor: { [props.editorName]: props } }),
@@ -370,8 +370,12 @@ export default compose(
           options
         } = props.beforeSequenceInsertOrDelete
           ? (await props.beforeSequenceInsertOrDelete(
-              tidyUpSequenceData(_sequenceDataToInsert, { getAcceptedInsertChars: props.getAcceptedInsertChars }),
-              tidyUpSequenceData(_existingSequenceData, { getAcceptedInsertChars: props.getAcceptedInsertChars }),
+              tidyUpSequenceData(_sequenceDataToInsert, {
+                getAcceptedInsertChars: props.getAcceptedInsertChars
+              }),
+              tidyUpSequenceData(_existingSequenceData, {
+                getAcceptedInsertChars: props.getAcceptedInsertChars
+              }),
               _caretPositionOrRange,
               _options
             )) || {}
@@ -559,10 +563,11 @@ const getEditorState = createSelector(
   (state, editorName) => editorName,
   (VectorEditor, editorName) => {
     const editorState = VectorEditor[editorName];
-    editorState && (editorState.editorSize =  Object.values(VectorEditor).filter(
-    editorItem => editorItem?.sequenceData
-  ).length);
-  return editorState;
+    editorState &&
+      (editorState.editorSize = Object.values(VectorEditor).filter(
+        editorItem => editorItem?.sequenceData
+      ).length);
+    return editorState;
   }
 );
 
@@ -634,7 +639,7 @@ function mapStateToProps(state, ownProps) {
   const selectedCutsites = s.selectedCutsitesSelector(editorState);
   const allCutsites = s.cutsitesSelector(
     editorState,
-    ownProps.additionalEnzymes,
+    ownProps.additionalEnzymes
   );
 
   const { matchedSearchLayer, searchLayers, matchesTotal } =
@@ -899,7 +904,7 @@ export function getShowGCContent(state, ownProps) {
 }
 
 function jsonToJson(incomingJson, options) {
-  const {getAcceptedInsertChars} = options || {};
+  const { getAcceptedInsertChars } = options || {};
   return JSON.stringify(
     omit(
       cleanUpTeselagenJsonForExport(

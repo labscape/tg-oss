@@ -4,7 +4,6 @@ import { startCase } from "lodash-es";
 // TODO add documentation
 export function genericCommandFactory(config) {
   const out = {};
-  // eslint-disable-next-line no-unused-vars
   for (const cmdId in config.commandDefs) {
     const def = config.commandDefs[cmdId];
     const command = { id: cmdId };

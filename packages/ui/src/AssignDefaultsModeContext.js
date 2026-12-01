@@ -2,7 +2,6 @@ import React from "react";
 
 export const AssignDefaultsModeContext = React.createContext({
   inAssignDefaultsMode: false,
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
   setAssignDefaultsMode: () => {}
 });
 

@@ -1,5 +1,3 @@
-/* eslint-disable no-var*/
-
 import validateSequenceArray from "./utils/validateSequenceArray";
 import { XMLParser } from "fast-xml-parser";
 import { filter } from "lodash-es";

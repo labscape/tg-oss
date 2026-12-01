@@ -20,11 +20,13 @@ describe("zoomCircularView.spec", function () {
     //click a feat and zoom fully in
     cy.get(
       `.veLabels .veLabelText:contains(CmR I'm a real long label)`
-    ).click();
-    cy.dragBetween(
-      ".veZoomCircularSlider .bp3-slider-handle",
-      ".veZoomCircularSlider .bp3-icon-plus"
-    );
+    ).realClick();
+    cy.get("body").should("not.have.class", "sequenceDragging");
+    cy.get(".veZoomCircularSlider .bp3-slider-handle").realMouseDown();
+    cy.get(".veZoomCircularSlider .bp3-icon-plus").realMouseMove(0, 0, {
+      position: "center"
+    });
+    cy.get(".veZoomCircularSlider .bp3-icon-plus").realMouseUp();
     cy.get(`.veLabels .veLabelText:contains(CmR I'm a real long label)`).should(
       "not.exist"
     );
@@ -39,10 +41,15 @@ describe("zoomCircularView.spec", function () {
       "not.exist"
     );
     //rotate to the end of the sequence
-    cy.dragBetween(
-      ".veRotateCircularSlider .bp3-slider-handle",
-      ".veRotateCircularSlider .bp3-icon-arrow-right"
+    cy.get(".veRotateCircularSlider .bp3-slider-handle").realMouseDown();
+    cy.get(".veRotateCircularSlider .bp3-icon-arrow-right").realMouseMove(
+      0,
+      0,
+      {
+        position: "center"
+      }
     );
+    cy.get(".veRotateCircularSlider .bp3-icon-arrow-right").realMouseUp();
     //new stuff should come in/out of view
     cy.get(".veCircularViewDnaSequence").should("exist");
     cy.get(".ve-dna-letter-5300:contains(a):contains(t)").should("exist");
@@ -99,7 +106,7 @@ describe("zoomCircularView.spec", function () {
     cy.contains("GFPuv").should("exist");
     cy.get(`.veZoomCircularSlider`).should("exist");
   });
-  // tnr: maybe enable this some day
+  // TODO: maybe enable this some day
   // it("scroll wheel should zoom in/out", function () {
   //   cy.visit("#/Editor?focusLinearView=true");
   //   cy.get('.veLinearView .veRowItem').trigger("wheel", { deltaY: 66.666666, wheelDelta: 240, wheelDeltaX: 120, wheelDeltaY: 120, bubbles: true})

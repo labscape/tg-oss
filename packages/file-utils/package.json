@@ -1,12 +1,21 @@
 {
-  "name": "@teselagen/file-utils",
-  "version": "0.3.23",
+  "name": "@opencloning/tg-oss-file-utils",
+  "version": "1.0.1",
+  "license": "MIT",
   "type": "module",
-  "repository": "https://github.com/TeselaGen/tg-oss",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenCloning/tg-oss.git"
+  },
   "dependencies": {
+    "buffer": "5.7.1",
     "jszip": "^3.10.1",
     "lodash-es": "^4.17.21",
-    "papaparse": "5.3.2",
-    "buffer": "5.7.1"
+    "papaparse": "5.3.2"
+  },
+  "scripts": {
+    "build": "bun ../../tools/scripts/build.mjs",
+    "lint": "yarn run -T eslint \"**/*.{ts,tsx,js,jsx}\" package.json --max-warnings=0",
+    "test": "cd ../.. && bun test packages/file-utils"
   }
 }

@@ -1,6 +1,6 @@
 import deepEqual from "deep-equal";
-import { tidyUpSequenceData } from "@teselagen/sequence-utils";
-import uuid from "shortid";
+import { tidyUpSequenceData } from "@opencloning/tg-oss-sequence-utils";
+import { nanoid } from "nanoid";
 
 import createAction from "../utils/createMetaAction";
 import features from "./features";
@@ -63,19 +63,19 @@ export default function (state, action) {
   if (action.type === "SEQUENCE_DATA_UPDATE") {
     stateToPass = action.payload;
   }
-  //tnr: do a clone deep here in order to make sure we are using a totally new object for undo/redo tracking
+  // TODO: do a clone deep here in order to make sure we are using a totally new object for undo/redo tracking
   // stateToPass = cloneDeep(stateToPass);
 
   const newState = coreReducer(stateToPass, action);
   if (deepEqual(newState, state)) {
     return state;
   } else {
-    //tnr: do a clone deep here in order to make sure we are using a totally new object for undo/redo tracking
+    // TODO: do a clone deep here in order to make sure we are using a totally new object for undo/redo tracking
     // mm: we don't need this if we are not mutating the newState, which we shouldn't be doing.
     return {
       // ...cloneDeep(newState),
       ...newState,
-      stateTrackingId: newState.stateTrackingId ? uuid() : "initialLoadId"
+      stateTrackingId: newState.stateTrackingId ? nanoid() : "initialLoadId"
     };
   }
 }

@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/anchor-is-valid */
 import { connect } from "react-redux";
 import { compose } from "redux";
 import { Button, Icon, Tag, Tooltip } from "@blueprintjs/core";
@@ -6,7 +5,7 @@ import withEditorProps from "../withEditorProps";
 import specialCutsiteFilterOptions from "../constants/specialCutsiteFilterOptions";
 import React, { useState } from "react";
 import "./style.css";
-import { popoverOverflowModifiers, TgSelect } from "@teselagen/ui";
+import { popoverOverflowModifiers, TgSelect } from "@opencloning/tg-oss-ui";
 
 import { map, flatMap, includes, pickBy, isEmpty, noop } from "lodash-es";
 import { omit } from "lodash-es";
@@ -22,7 +21,7 @@ import {
   aliasedEnzymesByName,
   cutSequenceByRestrictionEnzyme,
   defaultEnzymesByName
-} from "@teselagen/sequence-utils";
+} from "@opencloning/tg-oss-sequence-utils";
 
 const NoResults = withRestrictionEnzymes(props => {
   const {
@@ -121,7 +120,8 @@ const NoResults = withRestrictionEnzymes(props => {
 
   return (
     <div className="noResultsTextPlusButton">
-      No results... Add enzymes to your list via the {manageEnzymesLink} link{" "}
+      No results... Add enzymes to your list via the {manageEnzymesLink}{" "}
+      link{" "}
     </div>
   );
 });
@@ -203,7 +203,6 @@ export function CutsiteFilter(props) {
           )
         );
       } catch (err) {
-        // eslint-disable-next-line no-console
         console.warn(`err 872g4e setting enzymes for sequence:`, err);
       }
     }
@@ -286,6 +285,7 @@ export function CutsiteFilter(props) {
         />
       )}
       <div
+        className="tg-base-styles"
         style={{
           display: "flex",
           flexDirection: "column",
@@ -375,7 +375,6 @@ export function CutsiteFilter(props) {
           }}
           value={value}
         />
-        {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
         {!manageEnzymesToLeft && (
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             {manageEnzymesLink}

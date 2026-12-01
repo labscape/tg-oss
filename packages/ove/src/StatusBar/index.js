@@ -13,9 +13,9 @@ import { divideBy3 } from "../utils/proteinUtils";
 import { getSelectionMessage } from "../utils/editorUtils";
 import useMeltingTemp from "../utils/useMeltingTemp";
 import MeltingTemp from "./MeltingTemp";
-import { getSequenceWithinRange } from "@teselagen/range-utils";
+import { getSequenceWithinRange } from "@opencloning/tg-oss-range-utils";
 import { handleReadOnlyChange } from "../ToolBar/editTool";
-import { TgHTMLSelect } from "@teselagen/ui";
+import { TgHTMLSelect } from "@opencloning/tg-oss-ui";
 
 export const EditReadOnlyItem = connectToEditor(({ readOnly }) => ({
   readOnly
@@ -244,7 +244,7 @@ function StatusBar({
   beforeReadOnlyChange
 }) {
   return (
-    <div className="veStatusBar">
+    <div className="veStatusBar tg-base-styles">
       {showMoleculeType && (
         <ShowTypeItem editorName={editorName}></ShowTypeItem>
       )}

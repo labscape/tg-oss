@@ -3,7 +3,7 @@ import {
   showContextMenu,
   commandMenuEnhancer,
   FillWindow
-} from "@teselagen/ui";
+} from "@opencloning/tg-oss-ui";
 
 import { CircularView } from "./CircularView";
 import { LinearView } from "./LinearView";
@@ -124,7 +124,7 @@ export default props => {
     annotationVisibility.reverseSequence = false;
     if (sequenceData.size === undefined) {
       return (
-        <div>
+        <div className="tg-base-styles">
           Error: No sequenceData.size detected when using noSequence flag{" "}
         </div>
       );
@@ -142,7 +142,7 @@ export default props => {
   );
   const inner = ({ width, height }) => (
     <HoveredIdContext.Provider value={{ hoveredId: props.hoveredId }}>
-      <div style={{ width: "fit-content" }}>
+      <div className="tg-base-styles" style={{ width: "fit-content" }}>
         {(withDownload ||
           withChoosePreviewType ||
           withFullscreen ||

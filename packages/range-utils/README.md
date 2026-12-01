@@ -7,7 +7,6 @@
 - [Editing This Repo:](#editing-this-repo)
   - [All collaborators:](#all-collaborators)
 - [Updating this repo:](#updating-this-repo)
-  - [Teselagen collaborators:](#teselagen-collaborators)
   - [Outside collaborators:](#outside-collaborators)
 - [Building](#building)
 - [Running unit tests](#running-unit-tests)
@@ -19,13 +18,13 @@
 ## Installing
 
 ```
-npm install @teselagen/range-utils
+npm install @opencloning/tg-oss-range-utils
 ```
 
 ## Usage
 
 ```
-import { getRangeLength } from '@teselagen/range-utils';
+import { getRangeLength } from '@opencloning/tg-oss-range-utils';
 ```
 
 ## About this Repo
@@ -73,12 +72,10 @@ Tests will automatically be run pre-commit.
 
 fork and pull request please :)
 
-This library was generated with [Nx](https://nx.dev).
-
 ## Building
 
-Run `nx build range-utils` to build the library.
+Run `yarn workspace @opencloning/tg-oss-range-utils build` to build the library.
 
 ## Running unit tests
 
-Run `nx test range-utils` to execute the unit tests via [Jest](https://jestjs.io).
+Run `yarn workspace @opencloning/tg-oss-range-utils test` to execute the unit tests (with bun).

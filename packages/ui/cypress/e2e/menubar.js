@@ -1,19 +1,21 @@
-/* eslint-disable cypress/unsafe-to-chain-command */
 describe("MenuBar", () => {
   beforeEach(() => {
     cy.visit("#/MenuBar");
+    // The search hotkey only works once the MenuBar has mounted and registered it, so wait for
+    // it before typing on body (cy.visit can resolve before the demo has rendered)
+    cy.get(".tg-menu-bar");
   });
   it(`menubar submenus shouldn't be getting computed until someone is actually searching`, () => {
     cy.get("body")
       .type("{meta}/")
       .then(() => {
-        // eslint-disable-next-line no-unused-expressions, @typescript-eslint/no-unused-expressions
+        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
         expect(window.Cypress.submenuComputed).to.be.undefined;
       });
     cy.focused()
       .type("c")
       .then(() => {
-        // eslint-disable-next-line no-unused-expressions, @typescript-eslint/no-unused-expressions
+        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
         expect(window.Cypress.submenuComputed).to.be.true;
       });
   });

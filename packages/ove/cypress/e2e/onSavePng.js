@@ -12,7 +12,6 @@ describe("onSavePng", function () {
     cy.contains(".bp3-dialog", "Generating Image to Save");
     cy.get(".bp3-dialog .veCircularView");
     cy.contains("onSave callback triggered", { timeout: 40000 }).then(() => {
-      // eslint-disable-next-line no-unused-expressions
       assert.exists(window.Cypress.pngFile);
       expect(window.Cypress.pngFile.type).to.eq("image/png");
     });

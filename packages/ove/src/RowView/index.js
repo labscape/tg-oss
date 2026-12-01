@@ -32,6 +32,8 @@ const rowJumpButtonStyle = {
 
 const bounds = { top: 0, left: 0, right: 0, bottom: 0 };
 class _RowView extends React.Component {
+  nodeRef = React.createRef();
+
   static defaultProps = {
     sequenceData: { sequence: "" },
     selectionLayer: {},
@@ -244,7 +246,7 @@ class _RowView extends React.Component {
           this.InfiniteScroller &&
             this.InfiniteScroller.scrollTo(rowToScrollTo);
         }, 0);
-        clearInterval(this.jumpIntervalId); //tnr this was triggering a nasty error in cypress related to sinon -
+        clearInterval(this.jumpIntervalId); // TODO: this was triggering a nasty error in cypress related to sinon -
         //this will try to run the following logic at most 10 times with a 100ms pause between each
         this.jumpIntervalId = setIntervalX(
           () => {
@@ -271,12 +273,12 @@ class _RowView extends React.Component {
                 console.error();
               }
             }
-            //tnr: we can't use the following because it messes up the scroll of the Reflex panels
+            // TODO: we can't use the following because it messes up the scroll of the Reflex panels
             //causing the tabs to not be shown
             // el.scrollIntoView && el.scrollIntoView();
           },
           100,
-          10 //tnr: we could run this more than 5 times.. doesn't really matter
+          10 // TODO: we could run this more than 5 times.. doesn't really matter
         );
       }
     }
@@ -421,8 +423,6 @@ class _RowView extends React.Component {
     editorDragStopped();
   };
 
-  getRef = ref => (this.node = ref);
-
   onContextMenu = event => {
     this.getNearestCursorPositionToMouseEvent(
       this.rowData,
@@ -469,14 +469,15 @@ class _RowView extends React.Component {
     // const shouldClear = this.shouldClearCache();
     return (
       <Draggable
+        nodeRef={this.nodeRef}
         bounds={bounds}
         onDrag={this.onDrag}
         onStart={this.onStart}
         onStop={this.onStop}
       >
         <div
-          ref={this.getRef}
-          className={classnames("veRowView", className)}
+          ref={this.nodeRef}
+          className={classnames("veRowView", "tg-base-styles", className)}
           style={{
             overflowY: "auto",
             overflowX: "visible",

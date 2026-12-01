@@ -10,7 +10,7 @@ import {
   invertRange,
   isPositionWithinRange,
   splitRangeIntoTwoPartsIfItIsCircular
-} from "@teselagen/range-utils";
+} from "@opencloning/tg-oss-range-utils";
 import { massageTickSpacing } from "../utils/massageTickSpacing";
 import { getClientX, getClientY } from "../utils/editorUtils";
 export default class Minimap extends React.Component {
@@ -23,7 +23,8 @@ export default class Minimap extends React.Component {
         "scrollAlignmentView",
         "laneHeight",
         "laneSpacing",
-        "isTrackSelected"
+        "isTrackSelected",
+        "activeFilterType"
       ].some(key => props[key] !== newProps[key])
     )
       return true;
@@ -185,12 +186,14 @@ export default class Minimap extends React.Component {
       dimensions: { width = 200 },
       laneHeight,
       laneSpacing = 1,
-      isTrackSelected = []
+      isTrackSelected = [],
+      activeFilterType = "all"
     } = this.props;
     const charWidth = this.getCharWidth();
 
     const {
       matchHighlightRanges: _matchHighlightRanges,
+      gapRanges = [],
       alignmentData: { trimmedRange } = {}
     } = alignmentTracks[i];
     const matchHighlightRanges = !trimmedRange
@@ -228,10 +231,25 @@ export default class Minimap extends React.Component {
       const toAdd = `M${xStart},${y} L${xStart + width},${y} L${
         xStart + width
       },${y + height} L${xStart},${y + height}`;
-      if (!range.isMatch) {
+      if (
+        !range.isMatch &&
+        (activeFilterType === "all" ||
+          range.differenceType === activeFilterType)
+      ) {
         redPath += toAdd;
       }
     });
+    if (activeFilterType === "gap") {
+      gapRanges.forEach(range => {
+        const { xStart, width } = getXStartAndWidthFromNonCircularRange(
+          range,
+          charWidth
+        );
+        redPath += `M${xStart},${y} L${xStart + width},${y} L${
+          xStart + width
+        },${y + height} L${xStart},${y + height}`;
+      });
+    }
     return (
       <div
         key={i + "-lane"}
@@ -356,6 +374,10 @@ export default class Minimap extends React.Component {
  */
 const YellowScrollHandle = view(
   class YellowScrollHandleInner extends React.Component {
+    dragRef = React.createRef();
+    leftResizeRef = React.createRef();
+    rightResizeRef = React.createRef();
+
     render() {
       const {
         scrollHandleWidth,
@@ -373,6 +395,7 @@ const YellowScrollHandle = view(
       const xScroll = percentScrolled * (width - scrollHandleWidth);
       return (
         <Draggable
+          nodeRef={this.dragRef}
           bounds="parent"
           zIndex={105}
           handle=".handle"
@@ -384,6 +407,7 @@ const YellowScrollHandle = view(
           onStart={handleDragStart}
         >
           <div
+            ref={this.dragRef}
             style={{
               height: minimapTracksPartialHeight || 0,
               // height: "100%",
@@ -395,6 +419,7 @@ const YellowScrollHandle = view(
           >
             {/* left hand side drag handle */}
             <Draggable
+              nodeRef={this.leftResizeRef}
               bounds={{
                 left: -xScroll,
                 right: scrollHandleWidth - minSliderSize
@@ -419,6 +444,7 @@ const YellowScrollHandle = view(
             >
               {/* caret component */}
               <div
+                ref={this.leftResizeRef}
                 style={{
                   height: minimapTracksPartialHeight || 0,
                   // height: "100%",
@@ -468,6 +494,7 @@ const YellowScrollHandle = view(
             </div>
             {/* right hand side drag handle */}
             <Draggable
+              nodeRef={this.rightResizeRef}
               bounds={{
                 right: minSliderSize + width - xScroll,
                 left: minSliderSize
@@ -487,6 +514,7 @@ const YellowScrollHandle = view(
               }}
             >
               <div
+                ref={this.rightResizeRef}
                 style={{
                   height: minimapTracksPartialHeight || 0,
                   // height: "100%",
